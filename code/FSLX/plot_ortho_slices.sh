@@ -31,6 +31,7 @@ Optional arguments:
         -f: spatial layout (1/2: vertical/horizontal; default 1)
         -g: visual mode for the foreground image (1/2/3/4/5: full/border/edge/mask/reg; default 1)
         -h: slice ranges in fractions of image dimension (start,step,end; default 0.35,0.1,0.65)
+        -i: scale factor (default 1)
 $segline
 USAGE
 exit 1
@@ -42,7 +43,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:g:h:" OPT
+    while getopts "a:b:c:d:e:f:g:h:i:" OPT
     do
         case $OPT in
             a) ## input as background
@@ -68,6 +69,9 @@ else
                 ;;
             h) ## slice range
                 SRANGE=$OPTARG
+                ;;
+            i) ## scale factor
+                SCALE=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -119,6 +123,12 @@ fi
 if [[ -z ${SRANGE} ]]
 then
     SRANGE=0.35,0.1,0.65
+fi
+
+## If set scale factor
+if [[ -z ${SCALE} ]]
+then
+    SCALE=1
 fi
 
 ## Make temporary folder
@@ -186,9 +196,9 @@ done
 ## The reg mode is dedicated to check registration accuracy 
 if [[ ${VISMODE} -eq 5 ]]
 then
-    slicer ${INPUT_BG} ${INPUT_FG} -u ${PARAMS}
+    slicer ${INPUT_BG} ${INPUT_FG} -s ${SCALE} -u ${PARAMS}
 else
-    slicer data_vis.nii.gz -u ${PARAMS}
+    slicer data_vis.nii.gz -s ${SCALE} -u ${PARAMS}
 fi
 
 ## Merge all slices
