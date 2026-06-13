@@ -147,9 +147,9 @@ do
     pos_idx=$((${curr_idx} - 1))
     curr_frac=${slice_seq[${pos_idx}]}
     curr_slice=$(echo "${curr_frac}*${DIM[0]}/1" | bc)
-    echo "-viewport x -slice ${curr_slice} 1 1 -ss X${curr_idx}.png" >> fv_cmd.txt
-    echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${curr_idx}.png" >> fv_cmd.txt
-    echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${curr_idx}.png" >> fv_cmd.txt
+    echo "-viewport x -slice ${curr_slice} 1 1 -ss X${curr_idx}.png 1 1" >> fv_cmd.txt
+    echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${curr_idx}.png 1 1" >> fv_cmd.txt
+    echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${curr_idx}.png 1 1" >> fv_cmd.txt
 done
 echo "-quit" >> fv_cmd.txt
 ## Make the screenshots
