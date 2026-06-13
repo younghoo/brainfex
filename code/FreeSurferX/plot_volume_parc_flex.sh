@@ -1,0 +1,249 @@
+#! /bin/bash
+
+## Author: Yang Hu / free_learner@163.com
+
+## Make the segment line
+if [[ ! -z ${BrainFex} ]]
+then
+    segline=$(bash ${BrainFex}/code/ZOTHERS/make_segline.sh)
+fi
+
+## Print script usage
+Usage () {
+    cat <<USAGE
+$segline
+This script makes a figure of volume parcellation for fast quality check with more flexibility
+$segline
+Usage example:
+bash $0 
+        -a /home/alex/input/nu.mgz
+        -b /home/alex/input/parc.mgz
+        -c /home/alex/input/lut.txt
+        -d /home/alex/output
+        -e DK.png
+$segline
+Required arguments:
+        -a: input as the background image
+        -b: input as the parcellation image
+        -c: input as parcellation LUT
+        -d: output folder
+        -e: output filename
+Optional arguments:
+        -f: slices fractions for X dimension (default 0.35,0.45,0.55,0.65)
+        -g: slices fractions for Y dimension (default 0.35,0.45,0.55,0.65)
+        -h: slices fractions for Z dimension (default 0.35,0.45,0.55,0.65)
+        -i: opcity (0-1, default 1)
+        -j: convert to conformed space
+        -k: crop size in fraction
+$segline
+Note: 
+        If no -f/-g/-h are specified, all three dimensions will be used with default fractions;
+        If at least one dimension is specified, only specified dimensions will be used.
+$segline
+USAGE
+    exit 1
+}
+
+## Parse arguments
+if [[ $# -lt 10 ]]
+then
+    Usage >&2
+    exit 1
+else
+    while getopts "a:b:c:d:e:f:g:h:i:j:k:" OPT
+    do
+        case $OPT in
+            a) ## background image
+                IN_BG=$OPTARG
+                ;;
+            b) ## parcellation image
+                IN_PARC=$OPTARG
+                ;;
+            c) ## color lut file
+                FSLUT=$OPTARG
+                ;;
+            d) ## output folder
+                OUTDIR=$OPTARG
+                ;;
+            e) ## output filename
+                OUTFILE=$OPTARG
+                ;;
+            f) ## X slice fractions
+                X_FRACS=$OPTARG
+                ;;
+            g) ## Y slice fractions
+                Y_FRACS=$OPTARG
+                ;;
+            h) ## Z slice fractions
+                Z_FRACS=$OPTARG
+                ;;
+            i) ## Opacity
+                OPACITY=$OPTARG
+                ;;
+            j) ## Convert to conformed space
+                CONFORM=$OPTARG
+                ;;
+            k) ## Crop size in fraction
+                CROP_SIZE=$OPTARG
+                ;;
+            *) ## invalid option
+                echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
+                exit 1
+                ;;
+        esac
+    done
+fi
+
+## If BrainFex environment variable set?
+if [[ -z ${BrainFex} ]]
+then
+    echo "BrainFex Error: Please set the BrainFex environment variable !!!"
+    exit 1
+fi
+
+## If INPUT/OUTPUT folders exist?
+bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${IN_BG} -a ${IN_PARC} -a ${FSLUT} -b ${OUTDIR}
+if [[ $? -eq 1 ]]
+then
+    exit 1
+fi
+
+## If no dimensions specified at all, use all three with defaults
+if [[ -z ${X_FRACS} ]] && [[ -z ${Y_FRACS} ]] && [[ -z ${Z_FRACS} ]]
+then
+    X_FRACS=0.35,0.45,0.55,0.65
+    Y_FRACS=0.35,0.45,0.55,0.65
+    Z_FRACS=0.35,0.45,0.55,0.65
+fi
+
+## If set opacity
+if [[ -z ${OPACITY} ]]
+then
+    OPACITY=1
+fi
+
+## Make temporary folder
+ORIGDIR=$(pwd)
+TMPODIR=${OUTDIR}/tmpo_$$_$(date +%s)_${RANDOM}
+mkdir -p ${TMPODIR}
+cd ${TMPODIR}
+
+## If convert to conformed space
+if [[ ! -z ${CONFORM} ]]
+then
+    mri_convert -c ${IN_BG} bg_conformed.mgz
+    mri_convert -c -rt nearest ${IN_PARC} parc_conformed.mgz
+    IN_BG=bg_conformed.mgz
+    IN_PARC=parc_conformed.mgz
+fi
+
+## If crop image
+if [[ ! -z ${CROP_SIZE} ]]
+then
+    DIM=($(mri_info ${IN_BG} --dim))
+    dim_x=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
+    dim_y=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
+    dim_z=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
+    mri_convert ${IN_BG} bg_cropped.mgz --cropsize ${dim_x} ${dim_y} ${dim_z}
+    mri_convert ${IN_PARC} parc_cropped.mgz --cropsize ${dim_x} ${dim_y} ${dim_z}
+    IN_BG=bg_cropped.mgz
+    IN_PARC=parc_cropped.mgz
+fi
+
+## Convert fractions to slice indices
+frac_to_slices() {
+    local frac_str=$1
+    local dim_size=$2
+    local all_slices=""
+    IFS=',' read -r -a all_fracs <<< "${frac_str}"
+    for curr_frac in "${all_fracs[@]}"
+    do
+        curr_slice=$(echo "${curr_frac} * ${dim_size} / 1" | bc)
+        all_slices="${all_slices} ${curr_slice}"
+    done
+    echo "${all_slices}"
+}
+DIM=($(mri_info ${IN_BG} --dim))
+if [[ ! -z ${X_FRACS} ]]
+then
+    X_SLICES=($(frac_to_slices ${X_FRACS} ${DIM[0]}))
+fi
+if [[ ! -z ${Y_FRACS} ]]
+then
+    Y_SLICES=($(frac_to_slices ${Y_FRACS} ${DIM[0]}))
+fi
+if [[ ! -z ${Z_FRACS} ]]
+then
+    Z_SLICES=($(frac_to_slices ${Z_FRACS} ${DIM[0]}))
+fi
+
+## Plot the slices
+echo "freeview -v ${IN_BG} ${IN_PARC}:colormap=lut:lut=${FSLUT}:opacity=${OPACITY} --layout 1" > fv_cmd.txt
+## Add the freeview options for X dimension
+if [[ ! -z ${X_FRACS} ]]
+then
+    curr_idx=1
+    for curr_slice in "${X_SLICES[@]}"
+    do
+        echo "-viewport x -slice ${curr_slice} 1 1 -ss X${curr_idx}.png 1 1" >> fv_cmd.txt
+        curr_idx=$((curr_idx + 1))
+    done
+fi
+## Add the freeview options for Y dimension
+if [[ ! -z ${Y_FRACS} ]]
+then
+    curr_idx=1
+    for curr_slice in "${Y_SLICES[@]}"
+    do
+        echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${curr_idx}.png 1 1" >> fv_cmd.txt
+        curr_idx=$((curr_idx + 1))
+    done
+fi
+## Add the freeview options for Z dimension
+if [[ ! -z ${Z_FRACS} ]]
+then
+    curr_idx=1
+    for curr_slice in "${Z_SLICES[@]}"
+    do
+        echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${curr_idx}.png 1 1" >> fv_cmd.txt
+        curr_idx=$((curr_idx + 1))
+    done
+fi
+echo "-quit" >> fv_cmd.txt
+## Make the screenshots
+fsxvfb freeview -cmd fv_cmd.txt
+
+## Merge all slices
+if [[ ! -z ${X_FRACS} ]]
+then
+    convert X*.png +append X_view.png
+    VIEW_FILES+=("X_view.png")
+fi
+if [[ ! -z ${Y_FRACS} ]]
+then
+    convert Y*.png +append Y_view.png
+    VIEW_FILES+=("Y_view.png")
+fi
+if [[ ! -z ${Z_FRACS} ]]
+then
+    convert Z*.png +append Z_view.png
+    VIEW_FILES+=("Z_view.png")
+fi
+if [[ ${#VIEW_FILES[@]} -eq 1 ]]
+then
+    cp ${VIEW_FILES} ${OUTDIR}/${OUTFILE}
+else
+    convert ${VIEW_FILES[@]} -append ${OUTDIR}/${OUTFILE}
+fi
+
+## Remove temporary folder
+cd ${ORIGDIR}
+rm -r ${TMPODIR}
+
+## Check the output file
+if [[ ! -f ${OUTDIR}/${OUTFILE} ]]
+then
+    echo "BrainFex Error: Making a figure of volume parcellation failed. Please check !!!"
+    exit 1
+fi
+
