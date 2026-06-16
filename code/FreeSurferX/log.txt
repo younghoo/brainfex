@@ -12,6 +12,7 @@
 13. ZR/clean_subcort_volume.R: extract subcortical volume in final form
 14. get_parc_mask.sh: extract parcellation masks
 15. ZR/clean_parc_mask.R: extract parcellation masks in final form
-16. plot_volume_parc.sh: make a figure of volume parcellation for quality check
-17. plot_surface_parc.sh: make a figure of surface parcellation for quality check
+16. check_surface_parc.sh: make a figure of builtin surface parcellation for quality check
+17. plot_volume_parc.sh: make a figure of volume parcellation for quality check
+18. check_volume_parc.sh: make a figure of builtin volume parcellation for quality check
 

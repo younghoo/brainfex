@@ -12,7 +12,7 @@ fi
 Usage () {
     cat <<USAGE
 $segline
-This script makes a figure of surface parcellation for fast quality check
+This script makes a figure of builtin surface parcellation for fast quality check
 $segline
 Usage example:
 bash $0 

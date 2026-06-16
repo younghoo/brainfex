@@ -12,7 +12,7 @@ fi
 Usage () {
     cat <<USAGE
 $segline
-This script makes a figure of volume parcellation for fast quality check with more flexibility
+This script makes a figure of volume parcellation for fast quality check
 $segline
 Usage example:
 bash $0 
