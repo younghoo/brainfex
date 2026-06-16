@@ -32,6 +32,7 @@ $segline
 Cortical arcellations available: 
         1. DK
         2. Destrieux
+        3. DK308
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area

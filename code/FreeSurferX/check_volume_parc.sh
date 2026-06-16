@@ -32,6 +32,7 @@ $segline
 Cortical parcellations available: 
         1. DK
         2. Destrieux
+        3. DK308
 Subcortical parcellations available:
         1. AsegN14
 $segline

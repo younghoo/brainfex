@@ -28,6 +28,7 @@ $segline
 Cortical parcellations available: 
         1. DK
         2. Destrieux
+        3. DK308
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -95,6 +96,10 @@ then
         ln -s lh.aparc.a2009s.stats lh.${PARCNAME}.stats
         ln -s rh.aparc.a2009s.stats rh.${PARCNAME}.stats
     fi
+    ## Deal with other atlases
+    LHFILE=${BrainFex}/data/atlases/${PARCNAME}/lh.${PARCNAME}.annot
+    RHFILE=${BrainFex}/data/atlases/${PARCNAME}/rh.${PARCNAME}.annot
+    bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
 fi
 
 ## Deal with subcortical parcellation
