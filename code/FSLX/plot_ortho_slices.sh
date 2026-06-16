@@ -28,10 +28,16 @@ Required arguments:
         -d: output filename of the figure
 Optional arguments:
         -e: reorient to standard orientation (0/1; default 1)
-        -f: spatial layout (1/2: vertical/horizontal; default 1)
+        -f: spatial layout (1/2: row-/column-wise; default 1)
         -g: visual mode for the foreground image (1/2/3/4/5: full/border/edge/mask/reg; default 1)
-        -h: slice ranges in fractions of image dimension (start,step,end; default 0.35,0.1,0.65)
-        -i: scale factor (default 1)
+        -h: scale factor (default 1)
+        -i: slices fractions for X dimension (default 0.35,0.45,0.55,0.65)
+        -j: slices fractions for Y dimension (default 0.35,0.45,0.55,0.65)
+        -k: slices fractions for Z dimension (default 0.35,0.45,0.55,0.65)
+$segline
+Note: 
+        If no -i/-j/-k are specified, all three dimensions will be used with default fractions;
+        If at least one dimension is specified, only specified dimensions will be used.
 $segline
 USAGE
 exit 1
@@ -43,7 +49,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:g:h:i:" OPT
+    while getopts "a:b:c:d:e:f:g:h:i:j:k:" OPT
     do
         case $OPT in
             a) ## input as background
@@ -67,11 +73,17 @@ else
             g) ## visual mode
                 VISMODE=$OPTARG
                 ;;
-            h) ## slice range
-                SRANGE=$OPTARG
-                ;;
-            i) ## scale factor
+            h) ## scale factor
                 SCALE=$OPTARG
+                ;;
+            i) ## X slice fractions
+                X_FRACS=$OPTARG
+                ;;
+            j) ## Y slice fractions
+                Y_FRACS=$OPTARG
+                ;;
+            k) ## Z slice fractions
+                Z_FRACS=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -119,16 +131,18 @@ then
     VISMODE=1
 fi
 
-## If set slice range
-if [[ -z ${SRANGE} ]]
-then
-    SRANGE=0.35,0.1,0.65
-fi
-
 ## If set scale factor
 if [[ -z ${SCALE} ]]
 then
     SCALE=1
+fi
+
+## If no dimensions specified at all, use all three with defaults
+if [[ -z ${X_FRACS} ]] && [[ -z ${Y_FRACS} ]] && [[ -z ${Z_FRACS} ]]
+then
+    X_FRACS=0.35,0.45,0.55,0.65
+    Y_FRACS=0.35,0.45,0.55,0.65
+    Z_FRACS=0.35,0.45,0.55,0.65
 fi
 
 ## Make temporary folder
@@ -181,18 +195,40 @@ else
 fi
 
 ## Plot the slices
-IFS=',' read -r slice_start slice_step slice_end <<< "${SRANGE}"
-slice_seq=($(seq ${slice_start} ${slice_step} ${slice_end}))
-slice_index=($(seq 1 ${#slice_seq[@]}))
 PARAMS=""
-for curr_idx in "${slice_index[@]}"
-do
-    pos_idx=$((${curr_idx} - 1))
-    curr_slice=${slice_seq[${pos_idx}]}
-    PARAMS+="-x ${curr_slice} X${curr_idx}.png "
-    PARAMS+="-y ${curr_slice} Y${curr_idx}.png "
-    PARAMS+="-z ${curr_slice} Z${curr_idx}.png "
-done
+## Add X dimension slices
+if [[ ! -z ${X_FRACS} ]]
+then
+    IFS=',' read -r -a x_fracs <<< "${X_FRACS}"
+    curr_idx=1
+    for curr_frac in "${x_fracs[@]}"
+    do
+        PARAMS+="-x ${curr_frac} X${curr_idx}.png "
+        curr_idx=$((curr_idx + 1))
+    done
+fi
+## Add Y dimension slices
+if [[ ! -z ${Y_FRACS} ]]
+then
+    IFS=',' read -r -a y_fracs <<< "${Y_FRACS}"
+    curr_idx=1
+    for curr_frac in "${y_fracs[@]}"
+    do
+        PARAMS+="-y ${curr_frac} Y${curr_idx}.png "
+        curr_idx=$((curr_idx + 1))
+    done
+fi
+## Add Z dimension slices
+if [[ ! -z ${Z_FRACS} ]]
+then
+    IFS=',' read -r -a z_fracs <<< "${Z_FRACS}"
+    curr_idx=1
+    for curr_frac in "${z_fracs[@]}"
+    do
+        PARAMS+="-z ${curr_frac} Z${curr_idx}.png "
+        curr_idx=$((curr_idx + 1))
+    done
+fi
 ## The reg mode is dedicated to check registration accuracy 
 if [[ ${VISMODE} -eq 5 ]]
 then
@@ -202,23 +238,29 @@ else
 fi
 
 ## Merge all slices
-## Stack views vertically
+## Stack views vertically (X, Y, Z each as a row)
 if [[ ${LAYOUT} -eq 1 ]]
 then
     for curr_dim in X Y Z
     do
-        convert ${curr_dim}*.png +append ${curr_dim}_view.png
+        if ls ${curr_dim}*.png 1> /dev/null 2>&1
+        then
+            convert ${curr_dim}*.png +append ${curr_dim}_view.png
+        fi
     done
-    convert *view.png -append ${OUTDIR}/${OUTFILE}
+    convert *_view.png -append ${OUTDIR}/${OUTFILE}
 fi
-## Stack views horizontally
+## Stack views horizontally (X, Y, Z each as a column)
 if [[ ${LAYOUT} -eq 2 ]]
 then
     for curr_dim in X Y Z
     do
-        convert ${curr_dim}*.png -append ${curr_dim}_view.png
+        if ls ${curr_dim}*.png 1> /dev/null 2>&1
+        then
+            convert ${curr_dim}*.png -append ${curr_dim}_view.png
+        fi
     done
-    convert *view.png +append ${OUTDIR}/${OUTFILE}
+    convert *_view.png +append ${OUTDIR}/${OUTFILE}
 fi
 
 ## Remove temporary folder
