@@ -15,9 +15,7 @@ for (curr_hemi in c('lh', 'rh')){
     ## Remove the first column, representing the SUBJECT ID
     curr_dat <- curr_dat[,-1]
     ## Remove uninteresting data
-    rm_idx <- names(curr_dat) %in% c("lh_MeanThickness_thickness", "rh_MeanThickness_thickness",
-                                    "lh_WhiteSurfArea_area", "rh_WhiteSurfArea_area",
-                                    "BrainSegVolNotVent", "eTIV")
+    rm_idx <- stringr::str_detect(names(curr_dat), "MeanThickness|WhiteSurfArea|BrainSegVolNotVent|eTIV|unknown")
     curr_dat <- curr_dat[, !rm_idx]
     ## Combine the lh and rh data
     if (is.null(all_dat)){
