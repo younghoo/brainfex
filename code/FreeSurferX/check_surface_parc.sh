@@ -34,6 +34,7 @@ Cortical parcellations available:
         1. DK
         2. Destrieux
         3. DK308
+        4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
 $segline
 USAGE
     exit 1

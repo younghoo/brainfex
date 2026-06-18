@@ -33,6 +33,7 @@ Cortical parcellations available:
         1. DK
         2. Destrieux
         3. DK308
+        4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -105,6 +106,10 @@ FSLUT=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_FS_LUT.txt
 if [[ ${PARCNAME} == Aseg* ]]
 then
     FSLUT=${BrainFex}/data/atlases/Aseg/${PARCNAME}_FS_LUT.txt
+fi
+if [[ ${PARCNAME} == Schaefer* ]]
+then
+    FSLUT=${BrainFex}/data/atlases/Schaefer/${PARCNAME}_FS_LUT.txt
 fi
 Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_parc_mask.R ${OUTDIR}/tmpo_${PARCNAME}.nii.gz ${FSLUT} ${OUTDIR}/${OUTFILE} 1
 

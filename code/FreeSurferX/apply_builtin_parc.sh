@@ -29,6 +29,7 @@ Cortical parcellations available:
         1. DK
         2. Destrieux
         3. DK308
+        4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -97,8 +98,14 @@ then
         ln -s rh.aparc.a2009s.stats rh.${PARCNAME}.stats
     fi
     ## Deal with other atlases
-    LHFILE=${BrainFex}/data/atlases/${PARCNAME}/lh.${PARCNAME}.annot
-    RHFILE=${BrainFex}/data/atlases/${PARCNAME}/rh.${PARCNAME}.annot
+    if [[ ${PARCNAME} == Schaefer* ]]
+    then
+        LHFILE=${BrainFex}/data/atlases/Schaefer/lh.${PARCNAME}.annot
+        RHFILE=${BrainFex}/data/atlases/Schaefer/rh.${PARCNAME}.annot
+    else
+        LHFILE=${BrainFex}/data/atlases/${PARCNAME}/lh.${PARCNAME}.annot
+        RHFILE=${BrainFex}/data/atlases/${PARCNAME}/rh.${PARCNAME}.annot
+    fi
     bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
 fi
 

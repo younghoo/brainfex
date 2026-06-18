@@ -33,6 +33,7 @@ Cortical parcellations available:
         1. DK
         2. Destrieux
         3. DK308
+        4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -98,6 +99,10 @@ if [[ ${ATLASTYPE} -eq 1 ]]
 then
     IN_PARC=${RECONOUT}/mri/${PARCNAME}+aseg.mgz
     FSLUT=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_FS_LUT.txt
+    if [[ ${PARCNAME} == Schaefer* ]]
+    then
+        FSLUT=${BrainFex}/data/atlases/Schaefer/${PARCNAME}_FS_LUT.txt
+    fi
 fi
 ## Deal with subcortical parcellation
 if [[ ${ATLASTYPE} -eq 2 ]]

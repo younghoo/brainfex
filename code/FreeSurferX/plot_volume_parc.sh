@@ -178,6 +178,7 @@ then
 fi
 
 ## Plot the slices
+## Note: don't use auto-trim option in freeview, which is unstable
 echo "freeview -v ${IN_BG} ${IN_PARC}:colormap=lut:lut=${FSLUT}:opacity=${OPACITY} --layout 1" > fv_cmd.txt
 ## Add the freeview options for X dimension
 if [[ ! -z ${X_FRACS} ]]
@@ -185,7 +186,7 @@ then
     curr_idx=1
     for curr_slice in "${X_SLICES[@]}"
     do
-        echo "-viewport x -slice ${curr_slice} 1 1 -ss X${curr_idx}.png 1 1" >> fv_cmd.txt
+        echo "-viewport x -slice ${curr_slice} 1 1 -ss X${curr_idx}.png" >> fv_cmd.txt
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -195,7 +196,7 @@ then
     curr_idx=1
     for curr_slice in "${Y_SLICES[@]}"
     do
-        echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${curr_idx}.png 1 1" >> fv_cmd.txt
+        echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${curr_idx}.png" >> fv_cmd.txt
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -205,7 +206,7 @@ then
     curr_idx=1
     for curr_slice in "${Z_SLICES[@]}"
     do
-        echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${curr_idx}.png 1 1" >> fv_cmd.txt
+        echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${curr_idx}.png" >> fv_cmd.txt
         curr_idx=$((curr_idx + 1))
     done
 fi
