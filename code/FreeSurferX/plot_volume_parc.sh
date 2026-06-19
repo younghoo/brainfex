@@ -179,7 +179,7 @@ fi
 
 ## Plot the slices
 ## Note: don't use auto-trim option in freeview, which is unstable
-echo "freeview -v ${IN_BG} ${IN_PARC}:colormap=lut:lut=${FSLUT}:opacity=${OPACITY} --layout 1" > fv_cmd.txt
+echo "freeview -v ${IN_BG} ${IN_PARC}:colormap=lut:lut=${FSLUT}:opacity=${OPACITY} --layout 1 --viewsize 600 600" > fv_cmd.txt
 ## Add the freeview options for X dimension
 if [[ ! -z ${X_FRACS} ]]
 then

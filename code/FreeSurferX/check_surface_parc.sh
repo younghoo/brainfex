@@ -119,13 +119,13 @@ RH_PARC=${RECONOUT}/label/rh.${PARCNAME}.annot
 if [[ ${VISMODE} == basic ]]
 then
     ## Plot the left surface in different views
-    echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d" > fv_cmd.txt
+    echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-cam Azimuth 0 -ss L1_lateral.png" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss L2_medial.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     fsxvfb freeview -cmd fv_cmd.txt
     ## Plot the right surface in different views
-    echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d" > fv_cmd.txt
+    echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-cam Azimuth 180 -ss R1_lateral.png" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss R2_medial.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
@@ -136,7 +136,7 @@ fi
 if [[ ${VISMODE} == full ]]
 then
     ## Plot the left surface in different views
-    echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d" > fv_cmd.txt
+    echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-cam Azimuth 0 -ss L1_lateral.png" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss L2_medial.png" >> fv_cmd.txt
     echo "-cam Elevation 90 Roll 90 -ss L3_superior.png" >> fv_cmd.txt
@@ -144,7 +144,7 @@ then
     echo "-quit" >> fv_cmd.txt
     fsxvfb freeview -cmd fv_cmd.txt
     ## Plot the right surface in different views
-    echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d" > fv_cmd.txt
+    echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-cam Azimuth 180 -ss R1_lateral.png" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss R2_medial.png" >> fv_cmd.txt
     echo "-cam Elevation 90 Roll -90 -ss R3_superior.png" >> fv_cmd.txt
