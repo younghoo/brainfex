@@ -35,6 +35,8 @@ $segline
 Cortical parcellations available: 
         1. DK
         2. Destrieux
+        3. DK308
+        4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area
@@ -163,7 +165,7 @@ then
     ## Loop each parcellation
     for curr_parc in "${CTXPARCLIST[@]}"
     do
-        if [[ ! -f ${OUTDIR}/qc/${curr_parc}_surface.png ]]
+        if [[ ! -f ${OUTDIR}/qc/${curr_parc}_surf_parc.png ]]
         then
             ## Apply the parcellation atlas to cortex
             bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1
@@ -171,9 +173,9 @@ then
             bash ${BrainFex}/code/FreeSurferX/get_parc_mask.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1 \
                 -d ${OUTDIR}/masks -e ${curr_parc}.nii.gz
             ## Make figures for fast quality check
-            bash ${BrainFex}/code/FreeSurferX/plot_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1 \
-                -d ${OUTDIR}/qc -e ${curr_parc}_mask.png
-            bash ${BrainFex}/code/FreeSurferX/plot_surface_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
+            bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1 \
+                -d ${OUTDIR}/qc -e ${curr_parc}_volume.png
+            bash ${BrainFex}/code/FreeSurferX/check_surface_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
                 -c ${OUTDIR}/qc -d ${curr_parc}_surface.png
         fi
         ## Loop each feature
@@ -207,8 +209,8 @@ then
             bash ${BrainFex}/code/FreeSurferX/get_parc_mask.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2 \
                 -d ${OUTDIR}/masks -e ${curr_parc}.nii.gz
             ## Make figures for fast quality check
-            bash ${BrainFex}/code/FreeSurferX/plot_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2 \
-                -d ${OUTDIR}/qc -e ${curr_parc}_mask.png
+            bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2 \
+                -d ${OUTDIR}/qc -e ${curr_parc}_volume.png
         fi
         ## Loop each feature
         for curr_meas in "${SUBMEASLIST[@]}"
