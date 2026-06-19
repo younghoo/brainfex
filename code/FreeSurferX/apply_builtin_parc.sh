@@ -73,40 +73,38 @@ fi
 ## Deal with cortical parcellation
 if [[ ${ATLASTYPE} -eq 1 ]]
 then
-    ## Deal with DK Atlas
-    if [[ ${PARCNAME} == DK ]]
-    then
-        cd ${RECONOUT}/label
-        ln -s lh.aparc.annot lh.${PARCNAME}.annot
-        ln -s rh.aparc.annot rh.${PARCNAME}.annot
-        cd ${RECONOUT}/mri
-        ln -s aparc+aseg.mgz ${PARCNAME}+aseg.mgz
-        cd ${RECONOUT}/stats
-        ln -s lh.aparc.stats lh.${PARCNAME}.stats
-        ln -s rh.aparc.stats rh.${PARCNAME}.stats
-    fi
-    ## Deal with Destrieux Atlas
-    if [[ ${PARCNAME} == Destrieux ]]
-    then
-        cd ${RECONOUT}/label
-        ln -s lh.aparc.a2009s.annot lh.${PARCNAME}.annot
-        ln -s rh.aparc.a2009s.annot rh.${PARCNAME}.annot
-        cd ${RECONOUT}/mri
-        ln -s aparc.a2009s+aseg.mgz ${PARCNAME}+aseg.mgz
-        cd ${RECONOUT}/stats
-        ln -s lh.aparc.a2009s.stats lh.${PARCNAME}.stats
-        ln -s rh.aparc.a2009s.stats rh.${PARCNAME}.stats
-    fi
-    ## Deal with other atlases
-    if [[ ${PARCNAME} == Schaefer* ]]
-    then
-        LHFILE=${BrainFex}/data/atlases/Schaefer/lh.${PARCNAME}.annot
-        RHFILE=${BrainFex}/data/atlases/Schaefer/rh.${PARCNAME}.annot
-    else
-        LHFILE=${BrainFex}/data/atlases/${PARCNAME}/lh.${PARCNAME}.annot
-        RHFILE=${BrainFex}/data/atlases/${PARCNAME}/rh.${PARCNAME}.annot
-    fi
-    bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
+    case ${PARCNAME} in
+        DK) ## Deal with DK Atlas
+            cd ${RECONOUT}/label
+            ln -s lh.aparc.annot lh.${PARCNAME}.annot
+            ln -s rh.aparc.annot rh.${PARCNAME}.annot
+            cd ${RECONOUT}/mri
+            ln -s aparc+aseg.mgz ${PARCNAME}+aseg.mgz
+            cd ${RECONOUT}/stats
+            ln -s lh.aparc.stats lh.${PARCNAME}.stats
+            ln -s rh.aparc.stats rh.${PARCNAME}.stats
+            ;;
+        Destrieux) ## Deal with Destrieux Atlas
+            cd ${RECONOUT}/label
+            ln -s lh.aparc.a2009s.annot lh.${PARCNAME}.annot
+            ln -s rh.aparc.a2009s.annot rh.${PARCNAME}.annot
+            cd ${RECONOUT}/mri
+            ln -s aparc.a2009s+aseg.mgz ${PARCNAME}+aseg.mgz
+            cd ${RECONOUT}/stats
+            ln -s lh.aparc.a2009s.stats lh.${PARCNAME}.stats
+            ln -s rh.aparc.a2009s.stats rh.${PARCNAME}.stats
+            ;;
+        Schaefer*) ## Deal with Schaefer Atlas
+            LHFILE=${BrainFex}/data/atlases/Schaefer/lh.${PARCNAME}.annot
+            RHFILE=${BrainFex}/data/atlases/Schaefer/rh.${PARCNAME}.annot
+            bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
+            ;;
+        *) ## Deal with other atlases
+            LHFILE=${BrainFex}/data/atlases/${PARCNAME}/lh.${PARCNAME}.annot
+            RHFILE=${BrainFex}/data/atlases/${PARCNAME}/rh.${PARCNAME}.annot
+            bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
+            ;;
+    esac
 fi
 
 ## Deal with subcortical parcellation
