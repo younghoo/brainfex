@@ -99,6 +99,7 @@ if [[ ${ATLASTYPE} -eq 1 ]]
 then
     IN_PARC=${RECONOUT}/mri/${PARCNAME}+aseg.mgz
     FSLUT=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_FS_LUT.txt
+    ## Deal with Schaefer Atlas
     if [[ ${PARCNAME} == Schaefer* ]]
     then
         FSLUT=${BrainFex}/data/atlases/Schaefer/${PARCNAME}_FS_LUT.txt

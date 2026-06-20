@@ -73,16 +73,16 @@ else
                 OUTDIR=$OPTARG
                 ;;
             c) ## cortical parcellation names
-                CTXPARCNAME=$OPTARG
+                CORTPARCNAME=$OPTARG
                 ;;
             d) ## cortical feature names
-                CTXMEASNAME=$OPTARG
+                CORTFEATNAME=$OPTARG
                 ;;
             e) ## subcortical parcellation names
-                SUBPARCNAME=$OPTARG
+                SUBCPARCNAME=$OPTARG
                 ;;
             f) ## subcortical feature names
-                SUBMEASNAME=$OPTARG
+                SUBCFEATNAME=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -156,16 +156,16 @@ then
 fi
 
 ## Deal with cortical features
-if [[ ! -z ${CTXPARCNAME} ]] && [[ ! -z ${CTXMEASNAME} ]]
+if [[ ! -z ${CORTPARCNAME} ]] && [[ ! -z ${CORTFEATNAME} ]]
 then
     {
     mkdir -p ${OUTDIR}/features/cortical
-    IFS=',' read -r -a CTXPARCLIST <<< "${CTXPARCNAME}"
-    IFS=',' read -r -a CTXMEASLIST <<< "${CTXMEASNAME}"
+    IFS=',' read -r -a CORTPARCLIST <<< "${CORTPARCNAME}"
+    IFS=',' read -r -a CORTFEATLIST <<< "${CORTFEATNAME}"
     ## Loop each parcellation
-    for curr_parc in "${CTXPARCLIST[@]}"
+    for curr_parc in "${CORTPARCLIST[@]}"
     do
-        if [[ ! -f ${OUTDIR}/qc/${curr_parc}_surf_parc.png ]]
+        if [[ ! -f ${OUTDIR}/qc/${curr_parc}_surface.png ]]
         then
             ## Apply the parcellation atlas to cortex
             bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1
@@ -179,12 +179,12 @@ then
                 -c ${OUTDIR}/qc -d ${curr_parc}_surface.png
         fi
         ## Loop each feature
-        for curr_meas in "${CTXMEASLIST[@]}"
+        for curr_feat in "${CORTFEATLIST[@]}"
         do
-            if [[ ! -f ${OUTDIR}/features/cortical/${curr_parc}_${curr_meas}.txt ]]
+            if [[ ! -f ${OUTDIR}/features/cortical/${curr_parc}_${curr_feat}.txt ]]
             then
                 bash ${BrainFex}/code/FreeSurferX/extract_cortical_feature.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
-                    -c ${curr_meas} -d ${OUTDIR}/features/cortical -e ${curr_parc}_${curr_meas}.txt
+                    -c ${curr_feat} -d ${OUTDIR}/features/cortical -e ${curr_parc}_${curr_feat}.txt
             fi
         done
     done
@@ -192,16 +192,16 @@ then
 fi
 
 ## Deal with subcortical features
-if [[ ! -z ${SUBPARCNAME} ]] && [[ ! -z ${SUBMEASNAME} ]]
+if [[ ! -z ${SUBCPARCNAME} ]] && [[ ! -z ${SUBCFEATNAME} ]]
 then
     {
     mkdir -p ${OUTDIR}/features/subcort
-    IFS=',' read -r -a SUBPARCLIST <<< "${SUBPARCNAME}"
-    IFS=',' read -r -a SUBMEASLIST <<< "${SUBMEASNAME}"
+    IFS=',' read -r -a SUBCPARCLIST <<< "${SUBCPARCNAME}"
+    IFS=',' read -r -a SUBCFEATLIST <<< "${SUBCFEATNAME}"
     ## Loop each parcellation
-    for curr_parc in "${SUBPARCLIST[@]}"
+    for curr_parc in "${SUBCPARCLIST[@]}"
     do
-        if [[ ! -f ${OUTDIR}/qc/${curr_parc}_mask.png ]]
+        if [[ ! -f ${OUTDIR}/qc/${curr_parc}.png ]]
         then
             ## Apply the parcellation atlas to subcortex
             bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2
@@ -210,15 +210,15 @@ then
                 -d ${OUTDIR}/masks -e ${curr_parc}.nii.gz
             ## Make figures for fast quality check
             bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2 \
-                -d ${OUTDIR}/qc -e ${curr_parc}_volume.png
+                -d ${OUTDIR}/qc -e ${curr_parc}.png
         fi
         ## Loop each feature
-        for curr_meas in "${SUBMEASLIST[@]}"
+        for curr_feat in "${SUBCFEATLIST[@]}"
         do
-            if [[ ! -f ${OUTDIR}/features/subcort/${curr_parc}_${curr_meas}.txt ]]
+            if [[ ! -f ${OUTDIR}/features/subcort/${curr_parc}_${curr_feat}.txt ]]
             then
                 bash ${BrainFex}/code/FreeSurferX/extract_subcort_volume.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
-                    -c ${OUTDIR}/features/subcort -d ${curr_parc}_${curr_meas}.txt
+                    -c ${OUTDIR}/features/subcort -d ${curr_parc}_${curr_feat}.txt
             fi
         done
     done

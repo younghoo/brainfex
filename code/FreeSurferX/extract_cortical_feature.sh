@@ -65,7 +65,7 @@ else
                 PARCNAME=$OPTARG
                 ;;
             c) ## cortical feature name
-                MEASNAME=$OPTARG
+                FEATNAME=$OPTARG
                 ;;
             d) ## output folder
                 OUTDIR=$OPTARG
@@ -96,7 +96,7 @@ then
 fi
 
 ## Calculate LGI feature if required
-if [[ ${MEASNAME} == 'pial_lgi' ]]
+if [[ ${FEATNAME} == 'pial_lgi' ]]
 then
     if [[ ! -f ${RECONOUT}/surf/lh.pial_lgi ]] || [[ ! -f ${RECONOUT}/surf/rh.pial_lgi ]]
     then
@@ -109,32 +109,32 @@ export SUBJECTS_DIR=$(dirname ${RECONOUT})
 SUBJECT=$(basename ${RECONOUT})
 
 ## Extract data for each hemisphere
-if [[ ${MEASNAME} != 'sulc' ]] && [[ ${MEASNAME} != 'pial_lgi' ]]
+if [[ ${FEATNAME} != 'sulc' ]] && [[ ${FEATNAME} != 'pial_lgi' ]]
 then
     for curr_hemi in lh rh
     do
-        aparcstats2table --subjects ${SUBJECT} --hemi ${curr_hemi} --parc ${PARCNAME} --meas ${MEASNAME} \
-            --tablefile ${OUTDIR}/${curr_hemi}_${PARCNAME}_${MEASNAME}.txt
+        aparcstats2table --subjects ${SUBJECT} --hemi ${curr_hemi} --parc ${PARCNAME} --meas ${FEATNAME} \
+            --tablefile ${OUTDIR}/${curr_hemi}_${PARCNAME}_${FEATNAME}.txt
     done
 else
     for curr_hemi in lh rh
     do
         mris_anatomical_stats -mgz -cortex ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.cortex.label \
-            -f ${SUBJECTS_DIR}/${SUBJECT}/stats/${curr_hemi}.${PARCNAME}.${MEASNAME}.stats -b \
-            -a ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${PARCNAME}.annot -t ${MEASNAME} ${SUBJECT} ${curr_hemi} white
-        aparcstats2table --subjects ${SUBJECT} --hemi ${curr_hemi} --parc ${PARCNAME}.${MEASNAME} --meas thickness \
-            --tablefile ${OUTDIR}/${curr_hemi}_${PARCNAME}_${MEASNAME}.txt
+            -f ${SUBJECTS_DIR}/${SUBJECT}/stats/${curr_hemi}.${PARCNAME}.${FEATNAME}.stats -b \
+            -a ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${PARCNAME}.annot -t ${FEATNAME} ${SUBJECT} ${curr_hemi} white
+        aparcstats2table --subjects ${SUBJECT} --hemi ${curr_hemi} --parc ${PARCNAME}.${FEATNAME} --meas thickness \
+            --tablefile ${OUTDIR}/${curr_hemi}_${PARCNAME}_${FEATNAME}.txt
     done
 fi
 
 ## Combine lh and rh features, and remove uninteresting data
-Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_cortical_feature.R ${OUTDIR}/lh_${PARCNAME}_${MEASNAME}.txt ${OUTDIR}/rh_${PARCNAME}_${MEASNAME}.txt ${OUTDIR}/${OUTFILE}
+Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_cortical_feature.R ${OUTDIR}/lh_${PARCNAME}_${FEATNAME}.txt ${OUTDIR}/rh_${PARCNAME}_${FEATNAME}.txt ${OUTDIR}/${OUTFILE}
 
 ## Remove intermediate files
-rm ${OUTDIR}/?h_${PARCNAME}_${MEASNAME}.txt
-if [[ ${MEASNAME} == 'sulc' ]] || [[ ${MEASNAME} == 'pial_lgi' ]]
+rm ${OUTDIR}/?h_${PARCNAME}_${FEATNAME}.txt
+if [[ ${FEATNAME} == 'sulc' ]] || [[ ${FEATNAME} == 'pial_lgi' ]]
 then
-    rm ${SUBJECTS_DIR}/${SUBJECT}/stats/?h.${PARCNAME}.${MEASNAME}.stats
+    rm ${SUBJECTS_DIR}/${SUBJECT}/stats/?h.${PARCNAME}.${FEATNAME}.stats
 fi
 
 ## Check the success of feature extraction
