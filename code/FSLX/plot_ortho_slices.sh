@@ -28,16 +28,16 @@ Required arguments:
         -d: output filename of the figure
 Optional arguments:
         -e: reorient to standard orientation (0/1; default 1)
-        -f: spatial layout (1/2: row-/column-wise; default 1)
-        -g: visual mode for the foreground image (1/2/3/4/5: full/border/edge/mask/reg; default 1)
-        -h: scale factor (default 1)
-        -i: slices fractions for X dimension (default 0.35,0.45,0.55,0.65)
-        -j: slices fractions for Y dimension (default 0.35,0.45,0.55,0.65)
-        -k: slices fractions for Z dimension (default 0.35,0.45,0.55,0.65)
+        -f: visual mode for the foreground image (1/2/3/4/5: full/border/edge/mask/reg; default 1)
+        -g: subplot width of a single slice (default 500 px)
+        -h: slices fractions for X dimension (default 0.3,0.4,0.5,0.6,0.7)
+        -i: slices fractions for Y dimension (default 0.3,0.4,0.5,0.6,0.7)
+        -j: slices fractions for Z dimension (default 0.3,0.4,0.5,0.6,0.7)
 $segline
 Note: 
-        If no -i/-j/-k are specified, all three dimensions will be used with default fractions;
+        If no -h/-i/-j are specified, all three dimensions will be used with default fractions;
         If at least one dimension is specified, only specified dimensions will be used.
+        Input images are assumed to be in standard LAS orientation. Use -e to reorient otherwise.
 $segline
 USAGE
 exit 1
@@ -49,7 +49,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:g:h:i:j:k:" OPT
+    while getopts "a:b:c:d:e:f:g:h:i:j:" OPT
     do
         case $OPT in
             a) ## input as background
@@ -67,22 +67,19 @@ else
             e) ## reorient to standard orientation
                 REORIENT=$OPTARG
                 ;;
-            f) ## spatial layout
-                LAYOUT=$OPTARG
-                ;;
-            g) ## visual mode
+            f) ## visual mode
                 VISMODE=$OPTARG
                 ;;
-            h) ## scale factor
-                SCALE=$OPTARG
+            g) ## subplot width
+                WIDTH=$OPTARG
                 ;;
-            i) ## X slice fractions
+            h) ## X slice fractions
                 X_FRACS=$OPTARG
                 ;;
-            j) ## Y slice fractions
+            i) ## Y slice fractions
                 Y_FRACS=$OPTARG
                 ;;
-            k) ## Z slice fractions
+            j) ## Z slice fractions
                 Z_FRACS=$OPTARG
                 ;;
             *) ## invalid option
@@ -119,30 +116,24 @@ then
     REORIENT=1
 fi
 
-## If set the spatial layout
-if [[ -z ${LAYOUT} ]]
-then
-    LAYOUT=1
-fi
-
 ## If set the visual mode
 if [[ -z ${VISMODE} ]]
 then
     VISMODE=1
 fi
 
-## If set scale factor
-if [[ -z ${SCALE} ]]
+## If set subplot width
+if [[ -z ${WIDTH} ]]
 then
-    SCALE=1
+    WIDTH=500
 fi
 
 ## If no dimensions specified at all, use all three with defaults
 if [[ -z ${X_FRACS} ]] && [[ -z ${Y_FRACS} ]] && [[ -z ${Z_FRACS} ]]
 then
-    X_FRACS=0.35,0.45,0.55,0.65
-    Y_FRACS=0.35,0.45,0.55,0.65
-    Z_FRACS=0.35,0.45,0.55,0.65
+    X_FRACS=0.3,0.4,0.5,0.6,0.7
+    Y_FRACS=0.3,0.4,0.5,0.6,0.7
+    Z_FRACS=0.3,0.4,0.5,0.6,0.7
 fi
 
 ## Make temporary folder
@@ -160,6 +151,10 @@ then
         fslreorient2std ${INPUT_FG} data_fg.nii.gz; INPUT_FG=data_fg.nii.gz
     fi
 fi
+
+## Calculate the scale factor
+MAX_DIM=$(fslinfo ${INPUT_BG} | awk '/^dim[123]/ {print $2}' | sort -nr | head -1)
+SCALE=$(echo "scale=2; ${WIDTH} / ${MAX_DIM}" | bc)
 
 ## Prepare data for plot
 if [[ ${INPUT_FG} == "none" ]]
@@ -203,7 +198,8 @@ then
     curr_idx=1
     for curr_frac in "${x_fracs[@]}"
     do
-        PARAMS+="-x ${curr_frac} X${curr_idx}.png "
+        full_idx=$(printf "%02d" ${curr_idx})
+        PARAMS+="-x ${curr_frac} X${full_idx}.png "
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -214,7 +210,8 @@ then
     curr_idx=1
     for curr_frac in "${y_fracs[@]}"
     do
-        PARAMS+="-y ${curr_frac} Y${curr_idx}.png "
+        full_idx=$(printf "%02d" ${curr_idx})
+        PARAMS+="-y ${curr_frac} Y${full_idx}.png "
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -225,7 +222,8 @@ then
     curr_idx=1
     for curr_frac in "${z_fracs[@]}"
     do
-        PARAMS+="-z ${curr_frac} Z${curr_idx}.png "
+        full_idx=$(printf "%02d" ${curr_idx})
+        PARAMS+="-z ${curr_frac} Z${full_idx}.png "
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -237,31 +235,21 @@ else
     slicer data_vis.nii.gz -s ${SCALE} -u ${PARAMS}
 fi
 
+## Pad the subplots to the same width
+for curr_plot in $(ls *.png)
+do
+    convert ${curr_plot} -background black -gravity center -extent ${WIDTH}x0 pad_${curr_plot}
+done
+
 ## Merge all slices
-## Stack views vertically (X, Y, Z each as a row)
-if [[ ${LAYOUT} -eq 1 ]]
-then
-    for curr_dim in X Y Z
-    do
-        if ls ${curr_dim}*.png 1> /dev/null 2>&1
-        then
-            convert ${curr_dim}*.png +append ${curr_dim}_view.png
-        fi
-    done
-    convert *_view.png -append ${OUTDIR}/${OUTFILE}
-fi
-## Stack views horizontally (X, Y, Z each as a column)
-if [[ ${LAYOUT} -eq 2 ]]
-then
-    for curr_dim in X Y Z
-    do
-        if ls ${curr_dim}*.png 1> /dev/null 2>&1
-        then
-            convert ${curr_dim}*.png -append ${curr_dim}_view.png
-        fi
-    done
-    convert *_view.png +append ${OUTDIR}/${OUTFILE}
-fi
+for curr_dim in X Y Z
+do
+    if ls pad_${curr_dim}*.png 1> /dev/null 2>&1
+    then
+        convert pad_${curr_dim}*.png +append ${curr_dim}_view.png
+    fi
+done
+convert *_view.png -append ${OUTDIR}/${OUTFILE}
 
 ## Remove temporary folder
 cd ${ORIGDIR}
