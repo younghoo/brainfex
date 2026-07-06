@@ -29,16 +29,18 @@ Required arguments:
         -d: output folder
         -e: output filename
 Optional arguments:
-        -f: slices fractions for X dimension (default 0.35,0.45,0.55,0.65)
-        -g: slices fractions for Y dimension (default 0.35,0.45,0.55,0.65)
-        -h: slices fractions for Z dimension (default 0.35,0.45,0.55,0.65)
-        -i: opcity (0-1, default 1)
+        -f: slices fractions for X dimension (default 0.3,0.4,0.5,0.6,0.7)
+        -g: slices fractions for Y dimension (default 0.3,0.4,0.5,0.6,0.7)
+        -h: slices fractions for Z dimension (default 0.3,0.4,0.5,0.6,0.7)
+        -i: opacity (0-1, default 1)
         -j: convert to conformed space
         -k: crop size in fraction
+        -l: subplot width of a single slice (default 500 px)
 $segline
 Note: 
         If no -f/-g/-h are specified, all three dimensions will be used with default fractions;
         If at least one dimension is specified, only specified dimensions will be used.
+        Input images are assumed to be in conformed space. Use -j to convert otherwise.
 $segline
 USAGE
     exit 1
@@ -50,7 +52,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:g:h:i:j:k:" OPT
+    while getopts "a:b:c:d:e:f:g:h:i:j:k:l:" OPT
     do
         case $OPT in
             a) ## background image
@@ -77,14 +79,17 @@ else
             h) ## Z slice fractions
                 Z_FRACS=$OPTARG
                 ;;
-            i) ## Opacity
+            i) ## opacity
                 OPACITY=$OPTARG
                 ;;
-            j) ## Convert to conformed space
+            j) ## convert to conformed space
                 CONFORM=$OPTARG
                 ;;
-            k) ## Crop size in fraction
+            k) ## crop size in fraction
                 CROP_SIZE=$OPTARG
+                ;;
+            l) ## subplot width
+                WIDTH=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -111,15 +116,21 @@ fi
 ## If no dimensions specified at all, use all three with defaults
 if [[ -z ${X_FRACS} ]] && [[ -z ${Y_FRACS} ]] && [[ -z ${Z_FRACS} ]]
 then
-    X_FRACS=0.35,0.45,0.55,0.65
-    Y_FRACS=0.35,0.45,0.55,0.65
-    Z_FRACS=0.35,0.45,0.55,0.65
+    X_FRACS=0.3,0.4,0.5,0.6,0.7
+    Y_FRACS=0.3,0.4,0.5,0.6,0.7
+    Z_FRACS=0.3,0.4,0.5,0.6,0.7
 fi
 
 ## If set opacity
 if [[ -z ${OPACITY} ]]
 then
     OPACITY=1
+fi
+
+## If set subplot width
+if [[ -z ${WIDTH} ]]
+then
+    WIDTH=500
 fi
 
 ## Make temporary folder
@@ -142,8 +153,8 @@ if [[ ! -z ${CROP_SIZE} ]]
 then
     DIM=($(mri_info ${IN_BG} --dim))
     dim_x=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
-    dim_y=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
-    dim_z=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
+    dim_y=$(echo "${CROP_SIZE} * ${DIM[2]} / 1" | bc)
+    dim_z=$(echo "${CROP_SIZE} * ${DIM[1]} / 1" | bc)
     mri_convert ${IN_BG} bg_cropped.mgz --cropsize ${dim_x} ${dim_y} ${dim_z}
     mri_convert ${IN_PARC} parc_cropped.mgz --cropsize ${dim_x} ${dim_y} ${dim_z}
     IN_BG=bg_cropped.mgz
@@ -170,23 +181,24 @@ then
 fi
 if [[ ! -z ${Y_FRACS} ]]
 then
-    Y_SLICES=($(frac_to_slices ${Y_FRACS} ${DIM[0]}))
+    Y_SLICES=($(frac_to_slices ${Y_FRACS} ${DIM[2]}))
 fi
 if [[ ! -z ${Z_FRACS} ]]
 then
-    Z_SLICES=($(frac_to_slices ${Z_FRACS} ${DIM[0]}))
+    Z_SLICES=($(frac_to_slices ${Z_FRACS} ${DIM[1]}))
 fi
 
 ## Plot the slices
 ## Note: don't use auto-trim option in freeview, which is unstable
-echo "freeview -v ${IN_BG} ${IN_PARC}:colormap=lut:lut=${FSLUT}:opacity=${OPACITY} --layout 1 --viewsize 600 600" > fv_cmd.txt
+echo "freeview -v ${IN_BG} ${IN_PARC}:colormap=lut:lut=${FSLUT}:opacity=${OPACITY} --layout 1 --viewsize ${WIDTH} ${WIDTH}" > fv_cmd.txt
 ## Add the freeview options for X dimension
 if [[ ! -z ${X_FRACS} ]]
 then
     curr_idx=1
     for curr_slice in "${X_SLICES[@]}"
     do
-        echo "-viewport x -slice ${curr_slice} 1 1 -ss X${curr_idx}.png" >> fv_cmd.txt
+        full_idx=$(printf "%02d" ${curr_idx})
+        echo "-viewport x -slice ${curr_slice} 1 1 -ss X${full_idx}.png" >> fv_cmd.txt
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -196,7 +208,8 @@ then
     curr_idx=1
     for curr_slice in "${Y_SLICES[@]}"
     do
-        echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${curr_idx}.png" >> fv_cmd.txt
+        full_idx=$(printf "%02d" ${curr_idx})
+        echo "-viewport y -slice 1 1 ${curr_slice} -ss Y${full_idx}.png" >> fv_cmd.txt
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -206,7 +219,8 @@ then
     curr_idx=1
     for curr_slice in "${Z_SLICES[@]}"
     do
-        echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${curr_idx}.png" >> fv_cmd.txt
+        full_idx=$(printf "%02d" ${curr_idx})
+        echo "-viewport z -slice 1 ${curr_slice} 1 -ss Z${full_idx}.png" >> fv_cmd.txt
         curr_idx=$((curr_idx + 1))
     done
 fi
@@ -215,27 +229,14 @@ echo "-quit" >> fv_cmd.txt
 fsxvfb freeview -cmd fv_cmd.txt
 
 ## Merge all slices
-if [[ ! -z ${X_FRACS} ]]
-then
-    convert X*.png +append X_view.png
-    VIEW_FILES+=("X_view.png")
-fi
-if [[ ! -z ${Y_FRACS} ]]
-then
-    convert Y*.png +append Y_view.png
-    VIEW_FILES+=("Y_view.png")
-fi
-if [[ ! -z ${Z_FRACS} ]]
-then
-    convert Z*.png +append Z_view.png
-    VIEW_FILES+=("Z_view.png")
-fi
-if [[ ${#VIEW_FILES[@]} -eq 1 ]]
-then
-    cp ${VIEW_FILES} ${OUTDIR}/${OUTFILE}
-else
-    convert ${VIEW_FILES[@]} -append ${OUTDIR}/${OUTFILE}
-fi
+for curr_dim in X Y Z
+do
+    if ls ${curr_dim}*.png 1> /dev/null 2>&1
+    then
+        convert ${curr_dim}*.png +append ${curr_dim}_view.png
+    fi
+done
+convert *_view.png -append ${OUTDIR}/${OUTFILE}
 
 ## Remove temporary folder
 cd ${ORIGDIR}
