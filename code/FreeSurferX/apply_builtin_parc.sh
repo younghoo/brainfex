@@ -30,6 +30,7 @@ Cortical parcellations available:
         2. Destrieux
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
+        5. BNcort
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -97,6 +98,11 @@ then
         Schaefer*) ## Deal with Schaefer Atlas
             LHFILE=${BrainFex}/data/atlases/Schaefer/lh.${PARCNAME}.annot
             RHFILE=${BrainFex}/data/atlases/Schaefer/rh.${PARCNAME}.annot
+            bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
+            ;;
+        BNcort) ## Deal with the cortical part of BN Atlas
+            LHFILE=${BrainFex}/data/atlases/BN/lh.${PARCNAME}.annot
+            RHFILE=${BrainFex}/data/atlases/BN/rh.${PARCNAME}.annot
             bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
             ;;
         *) ## Deal with other atlases

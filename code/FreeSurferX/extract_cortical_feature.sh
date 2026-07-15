@@ -34,6 +34,7 @@ Cortical arcellations available:
         2. Destrieux
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
+        5. BNcort
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area

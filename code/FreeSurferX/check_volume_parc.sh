@@ -34,6 +34,7 @@ Cortical parcellations available:
         2. Destrieux
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
+        5. BNcort
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -103,6 +104,11 @@ then
     if [[ ${PARCNAME} == Schaefer* ]]
     then
         FSLUT=${BrainFex}/data/atlases/Schaefer/${PARCNAME}_FS_LUT.txt
+    fi
+    ## Deal with the cortical part of BN Atlas
+    if [[ ${PARCNAME} == BNcort ]]
+    then
+        FSLUT=${BrainFex}/data/atlases/BN/${PARCNAME}_FS_LUT.txt
     fi
 fi
 ## Deal with subcortical parcellation
