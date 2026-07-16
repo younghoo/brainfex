@@ -115,10 +115,13 @@ LOGFILE=${LOGDIR}/run_log_${CURRDATE}.txt
 bash ${BrainFex}/code/ZOTHERS/check_all_env.sh > ${LOGFILE} 2>&1
 
 ## Run recon-all pipeline
-if [[ ! -d ${OUTDIR}/reconout ]]
+if [[ ! -f ${OUTDIR}/qc/surf_recon.png ]]
 then
     {
-    bash ${BrainFex}/code/FreeSurferX/run_recon.sh -a ${INPUT} -b ${OUTDIR} -c reconout 
+    #bash ${BrainFex}/code/FreeSurferX/run_recon.sh -a ${INPUT} -b ${OUTDIR} -c reconout 
+    ## Check surface reconstruction quality
+    mkdir -p ${OUTDIR}/qc
+    bash ${BrainFex}/code/FreeSurferX/check_surface_recon.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/qc -c surf_recon.png
     } >> ${LOGFILE} 2>&1
 fi
 
@@ -127,15 +130,14 @@ if [[ ! -f ${OUTDIR}/qc/vent_mask.png ]]
 then
     {
     mkdir -p ${OUTDIR}/masks
-    mkdir -p ${OUTDIR}/qc
     bash ${BrainFex}/code/FreeSurferX/get_tissue_mask.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/masks
     ## Make figures for fast quality check
     bash ${BrainFex}/code/FSLX/plot_ortho_slices.sh -a ${OUTDIR}/masks/bfc.nii.gz -b ${OUTDIR}/masks/brain_mask.nii.gz \
-        -c ${OUTDIR}/qc -d brain_mask.png -g 2
+        -c ${OUTDIR}/qc -d brain_mask.png -f 2
     bash ${BrainFex}/code/FSLX/plot_ortho_slices.sh -a ${OUTDIR}/masks/brain.nii.gz -b ${OUTDIR}/masks/wm_mask.nii.gz \
-        -c ${OUTDIR}/qc -d wm_mask.png -g 2
+        -c ${OUTDIR}/qc -d wm_mask.png -f 2
     bash ${BrainFex}/code/FSLX/plot_ortho_slices.sh -a ${OUTDIR}/masks/brain.nii.gz -b ${OUTDIR}/masks/vent_mask.nii.gz \
-        -c ${OUTDIR}/qc -d vent_mask.png -g 4
+        -c ${OUTDIR}/qc -d vent_mask.png -f 4 -h 0.35,0.45,0.5,0.55,0.65 -i 0.35,0.45,0.5,0.55,0.65 -j 0.35,0.45,0.5,0.55,0.65
     } >> ${LOGFILE} 2>&1
 fi
 
