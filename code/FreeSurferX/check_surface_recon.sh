@@ -132,7 +132,7 @@ do
 done
 echo "-quit" >> fv_cmd.txt
 ## Make the screenshots
-fsxvfb freeview -cmd fv_cmd.txt
+xvfb-run -a freeview -cmd fv_cmd.txt
 
 ## Merge all slices
 for curr_dim in X Y Z
