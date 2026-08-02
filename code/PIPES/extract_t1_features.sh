@@ -118,7 +118,7 @@ bash ${BrainFex}/code/ZOTHERS/check_all_env.sh > ${LOGFILE} 2>&1
 if [[ ! -f ${OUTDIR}/qc/surf_recon.png ]]
 then
     {
-    #bash ${BrainFex}/code/FreeSurferX/run_recon.sh -a ${INPUT} -b ${OUTDIR} -c reconout 
+    bash ${BrainFex}/code/FreeSurferX/run_recon.sh -a ${INPUT} -b ${OUTDIR} -c reconout 
     ## Check surface reconstruction quality
     mkdir -p ${OUTDIR}/qc
     bash ${BrainFex}/code/FreeSurferX/check_surface_recon.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/qc -c surf_recon.png
