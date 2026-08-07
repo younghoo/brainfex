@@ -131,6 +131,10 @@ then
     echo "-cam Azimuth 180 -ss R2_medial.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
+    ## Merge all views
+    convert L1_lateral.png R1_lateral.png +append row1.png
+    convert L2_medial.png R2_medial.png +append row2.png
+    convert row1.png row2.png -append ${OUTDIR}/${OUTFILE}
 fi
 
 ## For full mode, plot lateral/medial/superior/inferior views
@@ -152,14 +156,11 @@ then
     echo "-cam Elevation 90 Elevation 90 -ss R4_inferior.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
+    ## Merge all views
+    convert L1_lateral.png R1_lateral.png L3_superior.png R3_superior.png +append row1.png
+    convert L2_medial.png R2_medial.png L4_inferior.png R4_inferior.png +append row2.png
+    convert row1.png row2.png -append ${OUTDIR}/${OUTFILE}
 fi
-
-## Merge all views
-for curr_hemi in L R
-do
-    convert ${curr_hemi}*.png +append ${curr_hemi}_view.png
-done
-convert *view.png -append ${OUTDIR}/${OUTFILE}
 
 ## Remove temporary folder
 cd ${ORIGDIR}
