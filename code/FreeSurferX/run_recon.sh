@@ -27,6 +27,7 @@ Required arguments:
 Optional arguments:
         -d: use T2 to refine surface
         -e: use FLAIR to refine surface
+        -f: number of CPU cores for parallel computation (default: 1)
 $segline
 USAGE
     exit 1
@@ -38,7 +39,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:" OPT
+    while getopts "a:b:c:d:e:f:" OPT
     do
         case $OPT in
             a) ## T1 input file
@@ -55,6 +56,9 @@ else
                 ;;
             e) ## FLAIR file
                 FLAIRIN=$OPTARG
+                ;;
+            f) ## number of CPU cores for OpenMP
+                NCPUS=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -98,6 +102,12 @@ then
         exit 1
     fi
     MOREPARAS="-FLAIR ${FLAIRIN} -FLAIRpial"
+fi
+
+## If CPU cores specified?
+if [[ ! -z ${NCPUS} ]]
+then
+    MOREPARAS="${MOREPARAS} -openmp ${NCPUS}"
 fi
 
 ## Run the default pipeline of recon-all
