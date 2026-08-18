@@ -27,7 +27,8 @@ Required arguments:
 Optional arguments:
         -d: use T2 to refine surface
         -e: use FLAIR to refine surface
-        -f: number of CPU cores for parallel computation (default: 1)
+        -f: number of CPU cores for parallel computation (default 1)
+        -g: use SynthStrip for skull stripping (0/1; default 0)
 $segline
 USAGE
     exit 1
@@ -39,7 +40,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:" OPT
+    while getopts "a:b:c:d:e:f:g:" OPT
     do
         case $OPT in
             a) ## T1 input file
@@ -59,6 +60,9 @@ else
                 ;;
             f) ## number of CPU cores for OpenMP
                 NCPUS=$OPTARG
+                ;;
+            g) ## use SynthStrip for skull stripping
+                SynthStrip=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -108,6 +112,13 @@ fi
 if [[ ! -z ${NCPUS} ]]
 then
     MOREPARAS="${MOREPARAS} -openmp ${NCPUS}"
+fi
+
+## If use SynthStrip?
+if [[ ${SynthStrip} -eq 1 ]]
+then
+    export FS_ALLOW_DEEP=1
+    MOREPARAS="${MOREPARAS} -synthstrip"
 fi
 
 ## Run the default pipeline of recon-all
