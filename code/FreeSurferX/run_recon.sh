@@ -29,6 +29,7 @@ Optional arguments:
         -e: use FLAIR to refine surface
         -f: number of CPU cores for parallel computation (default 1)
         -g: use SynthStrip for skull stripping (0/1; default 0)
+        -h: keep fsaverage link (0/1; default 0)
 $segline
 USAGE
     exit 1
@@ -40,7 +41,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:g:" OPT
+    while getopts "a:b:c:d:e:f:g:h:" OPT
     do
         case $OPT in
             a) ## T1 input file
@@ -63,6 +64,9 @@ else
                 ;;
             g) ## use SynthStrip for skull stripping
                 SynthStrip=$OPTARG
+                ;;
+            h) ## keep fsaverage link
+                KeepFSAVG=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -127,7 +131,10 @@ SUBJECT=${RECONOUT}
 recon-all -i ${INPUT} -s ${SUBJECT} -all ${MOREPARAS}
 
 ## Remove redundent link
-rm ${SUBJECTS_DIR}/fsaverage
+if [[ ${KeepFSAVG} -ne 1 ]]
+then
+    rm ${SUBJECTS_DIR}/fsaverage
+fi
 
 ## Check whether recon-all finished successfully
 STATUS=$(tail -n 1 ${SUBJECTS_DIR}/${SUBJECT}/scripts/recon-all.log | grep "finished without error" | wc -l)
