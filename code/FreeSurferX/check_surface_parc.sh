@@ -29,6 +29,7 @@ Required arguments:
 Optional arguments:
         -e: surface type (pial/white/inflated; default pial)
         -f: visual mode (basic/full; default basic)
+        -g: transform vertex coordinates into MNI305 space (0/1/2: none/rigid/affine; default 0)
 $segline
 Cortical parcellations available: 
         1. DK
@@ -47,7 +48,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:" OPT
+    while getopts "a:b:c:d:e:f:g:" OPT
     do
         case $OPT in
             a) ## recon-all output folder
@@ -67,6 +68,9 @@ else
                 ;;
             f) ## visual mode
                 VISMODE=$OPTARG
+                ;;
+            g) ## transform vertex coordinates
+                TransCoords=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -115,6 +119,34 @@ RH_SURF=${RECONOUT}/surf/rh.${SURFTYPE}
 ## Find the parcellation file
 LH_PARC=${RECONOUT}/label/lh.${PARCNAME}.annot
 RH_PARC=${RECONOUT}/label/rh.${PARCNAME}.annot
+
+## If transform vertex coordinates
+## Apply rigid transform
+if [[ ${TransCoords} -eq 1 ]]
+then
+    RIGID_LTA=${RECONOUT}/mri/rigid2MNI305.lta
+    if [[ ! -f ${RIGID_LTA} ]]
+    then
+        mri_robust_register --mov ${RECONOUT}/mri/brain.mgz \
+            --dst ${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz \
+            --lta ${RIGID_LTA} --satit --iscale
+    fi
+    mris_transform ${LH_SURF} ${RIGID_LTA} ${TMPODIR}/lh.${SURFTYPE}
+    mris_transform ${RH_SURF} ${RIGID_LTA} ${TMPODIR}/rh.${SURFTYPE}
+    LH_SURF=${TMPODIR}/lh.${SURFTYPE}
+    RH_SURF=${TMPODIR}/rh.${SURFTYPE}
+fi
+
+## Apply affine transform
+if [[ ${TransCoords} -eq 2 ]]
+then
+    export SUBJECTS_DIR=$(dirname ${RECONOUT})
+    SUBJECT=$(basename ${RECONOUT})
+    mris_convert -t ${SUBJECT} ${LH_SURF} ${TMPODIR}/lh.${SURFTYPE}
+    mris_convert -t ${SUBJECT} ${RH_SURF} ${TMPODIR}/rh.${SURFTYPE}
+    LH_SURF=${TMPODIR}/lh.${SURFTYPE}
+    RH_SURF=${TMPODIR}/rh.${SURFTYPE}
+fi
 
 ## For basic mode, plot lateral and medial views only
 if [[ ${VISMODE} == basic ]]
