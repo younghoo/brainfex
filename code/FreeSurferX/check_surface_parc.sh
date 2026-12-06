@@ -153,14 +153,18 @@ if [[ ${VISMODE} == basic ]]
 then
     ## Plot the left surface in different views
     echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 0 -ss L1_lateral.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss L2_medial.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
     ## Plot the right surface in different views
     echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss R1_lateral.png" >> fv_cmd.txt
-    echo "-cam Azimuth 180 -ss R2_medial.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
+    echo "-cam Azimuth 0 -ss R2_medial.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
     ## Merge all views
@@ -174,18 +178,26 @@ if [[ ${VISMODE} == full ]]
 then
     ## Plot the left surface in different views
     echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 0 -ss L1_lateral.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss L2_medial.png" >> fv_cmd.txt
-    echo "-cam Elevation 90 Roll 90 -ss L3_superior.png" >> fv_cmd.txt
-    echo "-cam Elevation 90 Elevation 90 -ss L4_inferior.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
+    echo "-cam Azimuth 90 Elevation 90 -ss L3_superior.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
+    echo "-cam Azimuth -90 Elevation -90 Roll 180 -ss L4_inferior.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
     ## Plot the right surface in different views
     echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss R1_lateral.png" >> fv_cmd.txt
-    echo "-cam Azimuth 180 -ss R2_medial.png" >> fv_cmd.txt
-    echo "-cam Elevation 90 Roll -90 -ss R3_superior.png" >> fv_cmd.txt
-    echo "-cam Elevation 90 Elevation 90 -ss R4_inferior.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
+    echo "-cam Azimuth 0 -ss R2_medial.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
+    echo "-cam Azimuth 90 Elevation 90 -ss R3_superior.png" >> fv_cmd.txt
+    echo "-view left" >> fv_cmd.txt
+    echo "-cam Azimuth -90 Elevation -90 Roll 180 -ss R4_inferior.png" >> fv_cmd.txt
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
     ## Merge all views
