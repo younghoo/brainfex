@@ -28,6 +28,8 @@ Required arguments:
         -c: atlas type (1/2: cortical/subcortical)
         -d: output folder
         -e: output filename
+Optional arguments:
+        -f: transform image into MNI305 space (0/1/2: none/rigid/affine; default 0)
 $segline
 Cortical parcellations available: 
         1. DK
@@ -48,7 +50,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:" OPT
+    while getopts "a:b:c:d:e:f:" OPT
     do
         case $OPT in
             a) ## recon-all output folder
@@ -65,6 +67,9 @@ else
                 ;;
             e) ## output filename
                 OUTFILE=$OPTARG
+                ;;
+            f) ## transform image
+                TransImage=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -126,9 +131,42 @@ fi
 mri_convert ${IN_PARC} tmpo_${PARCNAME}.nii.gz
 Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_parc_mask.R tmpo_${PARCNAME}.nii.gz ${FSLUT} tmpo_${PARCNAME}_clean.nii.gz 0
 IN_PARC=${TMPODIR}/tmpo_${PARCNAME}_clean.nii.gz
+IN_BG=${RECONOUT}/mri/brain.mgz
+
+## If transform image into MNI305 space
+## Apply rigid transform
+if [[ ${TransImage} -eq 1 ]]
+then
+    RIGID_LTA=${RECONOUT}/mri/rigid2MNI305.lta
+    TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
+    if [[ ! -f ${RIGID_LTA} ]]
+    then
+        mri_robust_register --mov ${IN_BG} --dst ${TARG_IMAGE} \
+            --lta ${RIGID_LTA} --satit --iscale
+    fi
+    mri_vol2vol --mov ${IN_BG} --targ ${TARG_IMAGE} --lta ${RIGID_LTA} \
+            --o ${TMPODIR}/bg.mgz --trilin --keep-precision
+    mri_vol2vol --mov ${IN_PARC} --targ ${TARG_IMAGE} --lta ${RIGID_LTA} \
+            --o ${TMPODIR}/parc.mgz --nearest --keep-precision
+    IN_BG=${TMPODIR}/bg.mgz
+    IN_PARC=${TMPODIR}/parc.mgz
+fi
+
+## Apply affine transform
+if [[ ${TransImage} -eq 2 ]]
+then
+    TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
+    mri_vol2vol --mov ${IN_BG} --targ ${TARG_IMAGE} \
+            --xfm ${RECONOUT}/mri/transforms/talairach.xfm \
+            --o ${TMPODIR}/bg.mgz --trilin --keep-precision
+    mri_vol2vol --mov ${IN_PARC} --targ ${TARG_IMAGE} \
+            --xfm ${RECONOUT}/mri/transforms/talairach.xfm \
+            --o ${TMPODIR}/parc.mgz --nearest --keep-precision
+    IN_BG=${TMPODIR}/bg.mgz
+    IN_PARC=${TMPODIR}/parc.mgz
+fi
 
 ## Make the figure
-IN_BG=${RECONOUT}/mri/brain.mgz
 if [[ ${ATLASTYPE} -eq 1 ]]
 then
     bash ${BrainFex}/code/FreeSurferX/plot_volume_parc.sh -a ${IN_BG} -b ${IN_PARC} -c ${FSLUT} -d ${OUTDIR} -e ${OUTFILE}
