@@ -30,6 +30,10 @@ Required arguments:
         -e: output atlas name
 Optional arguments:
         -f: map from surface to volume space (1/0; default 1)
+        -g: keep fsaverage link (0/1; default 0)
+$segline
+Note:
+        -g is only effective when -b is set to 1.
 $segline
 USAGE
     exit 1
@@ -41,7 +45,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:" OPT
+    while getopts "a:b:c:d:e:f:g:" OPT
     do
         case $OPT in
             a) ## recon-all output folder
@@ -61,6 +65,9 @@ else
                 ;;
             f) ## map from surface to volume space
                 SURF2VOL=$OPTARG
+                ;;
+            g) ## keep fsaverage link
+                KeepFSAVG=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -95,9 +102,14 @@ export SUBJECTS_DIR=$(dirname ${RECONOUT})
 SUBJECT=$(basename ${RECONOUT})
 
 ## Parcellate the cortex using annot files
-if [[ ATLASTYPE -eq 1 ]]
+if [[ ${ATLASTYPE} -eq 1 ]]
 then
-    ln -s ${FREESURFER_HOME}/subjects/fsaverage ${SUBJECTS_DIR}/fsaverage
+    FSAVG_CREATED=0
+    if [[ ! -e ${SUBJECTS_DIR}/fsaverage && ! -L ${SUBJECTS_DIR}/fsaverage ]]
+    then
+        ln -sn ${FREESURFER_HOME}/subjects/fsaverage ${SUBJECTS_DIR}/fsaverage
+        FSAVG_CREATED=1
+    fi
     for curr_hemi in lh rh
     do  
         if [[ $curr_hemi == 'lh' ]]
@@ -113,11 +125,14 @@ then
             -f ${SUBJECTS_DIR}/${SUBJECT}/stats/${curr_hemi}.${OUTNAME}.stats -b \
             -a ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.annot ${SUBJECT} ${curr_hemi} white
     done
-    rm ${SUBJECTS_DIR}/fsaverage
+    if [[ ${KeepFSAVG} -ne 1 && ${FSAVG_CREATED} -eq 1 ]]
+    then
+        rm ${SUBJECTS_DIR}/fsaverage
+    fi
 fi
 
 ## Parcellate the cortex using gcs files
-if [[ ATLASTYPE -eq 2 ]]
+if [[ ${ATLASTYPE} -eq 2 ]]
 then
     for curr_hemi in lh rh
     do
