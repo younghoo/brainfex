@@ -57,7 +57,7 @@ else
             e) ## subplot width
                 WIDTH=$OPTARG
                 ;;
-            f) ## transform data space
+            f) ## transform data into MNI305 space
                 TransData=$OPTARG
                 ;;
             *) ## invalid option
@@ -121,37 +121,29 @@ L_P_SURF=${RECONOUT}/surf/lh.pial
 R_P_SURF=${RECONOUT}/surf/rh.pial
 L_W_SURF=${RECONOUT}/surf/lh.white
 R_W_SURF=${RECONOUT}/surf/rh.white
-## Apply rigid transform
-if [[ ${TransData} -eq 1 ]]
+if [[ ${TransData} -ne 0 ]]
 then
-    TRANS_LTA=${RECONOUT}/mri/rigid2MNI305.lta
     SOUR_IMAGE=${RECONOUT}/mri/brain.mgz
     TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
-    if [[ ! -f ${TRANS_LTA} ]]
+    ## Get rigid transform
+    if [[ ${TransData} -eq 1 ]]
     then
-        mri_robust_register --mov ${SOUR_IMAGE} --dst ${TARG_IMAGE} --lta ${TRANS_LTA} --satit --iscale
+        TRANS_LTA=${RECONOUT}/mri/rigid2MNI305.lta
+        if [[ ! -f ${TRANS_LTA} ]]
+        then
+            mri_robust_register --mov ${SOUR_IMAGE} --dst ${TARG_IMAGE} --lta ${TRANS_LTA} --satit --iscale
+        fi
     fi
-    mri_vol2vol --mov ${VOLFILE} --targ ${TARG_IMAGE} --lta ${TRANS_LTA} --o ${TMPODIR}/nu.mgz --trilin --keep-precision
-    mris_transform ${L_P_SURF} ${TRANS_LTA} ${TMPODIR}/lh.pial
-    mris_transform ${R_P_SURF} ${TRANS_LTA} ${TMPODIR}/rh.pial
-    mris_transform ${L_W_SURF} ${TRANS_LTA} ${TMPODIR}/lh.white
-    mris_transform ${R_W_SURF} ${TRANS_LTA} ${TMPODIR}/rh.white
-    VOLFILE=${TMPODIR}/nu.mgz
-    L_P_SURF=${TMPODIR}/lh.pial
-    R_P_SURF=${TMPODIR}/rh.pial
-    L_W_SURF=${TMPODIR}/lh.white
-    R_W_SURF=${TMPODIR}/rh.white
-fi
-## Apply affine transform
-if [[ ${TransData} -eq 2 ]]
-then
-    TRANS_LTA=${RECONOUT}/mri/affine2MNI305.lta
-    SOUR_IMAGE=${RECONOUT}/mri/brain.mgz
-    TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
-    if [[ ! -f ${TRANS_LTA} ]]
+    ## Get affine transform
+    if [[ ${TransData} -eq 2 ]]
     then
-        lta_convert --inmni ${RECONOUT}/mri/transforms/talairach.xfm --outlta ${TRANS_LTA} --src ${SOUR_IMAGE} --trg ${TARG_IMAGE}
+        TRANS_LTA=${RECONOUT}/mri/affine2MNI305.lta
+        if [[ ! -f ${TRANS_LTA} ]]
+        then
+            lta_convert --inmni ${RECONOUT}/mri/transforms/talairach.xfm --outlta ${TRANS_LTA} --src ${SOUR_IMAGE} --trg ${TARG_IMAGE}
+        fi
     fi
+    ## Apply the transform
     mri_vol2vol --mov ${VOLFILE} --targ ${TARG_IMAGE} --lta ${TRANS_LTA} --o ${TMPODIR}/nu.mgz --trilin --keep-precision
     mris_transform ${L_P_SURF} ${TRANS_LTA} ${TMPODIR}/lh.pial
     mris_transform ${R_P_SURF} ${TRANS_LTA} ${TMPODIR}/rh.pial

@@ -29,7 +29,7 @@ Required arguments:
         -d: output folder
         -e: output filename
 Optional arguments:
-        -f: transform image into MNI305 space (0/1/2: none/rigid/affine; default 0)
+        -f: transform data into MNI305 space (0/1/2: none/rigid/affine; default 0)
 $segline
 Cortical parcellations available: 
         1. DK
@@ -68,8 +68,8 @@ else
             e) ## output filename
                 OUTFILE=$OPTARG
                 ;;
-            f) ## transform image
-                TransImage=$OPTARG
+            f) ## transform data into MNI305 space
+                TransData=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -133,35 +133,29 @@ Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_parc_mask.R tmpo_${PARCNAME}.nii.g
 IN_PARC=${TMPODIR}/tmpo_${PARCNAME}_clean.nii.gz
 IN_BG=${RECONOUT}/mri/brain.mgz
 
-## If transform image into MNI305 space
+## If transform data into MNI305 space
 ## Apply rigid transform
-if [[ ${TransImage} -eq 1 ]]
+if [[ ${TransData} -eq 1 ]]
 then
     RIGID_LTA=${RECONOUT}/mri/rigid2MNI305.lta
     TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
     if [[ ! -f ${RIGID_LTA} ]]
     then
-        mri_robust_register --mov ${IN_BG} --dst ${TARG_IMAGE} \
-            --lta ${RIGID_LTA} --satit --iscale
+        mri_robust_register --mov ${IN_BG} --dst ${TARG_IMAGE} --lta ${RIGID_LTA} --satit --iscale
     fi
-    mri_vol2vol --mov ${IN_BG} --targ ${TARG_IMAGE} --lta ${RIGID_LTA} \
-            --o ${TMPODIR}/bg.mgz --trilin --keep-precision
-    mri_vol2vol --mov ${IN_PARC} --targ ${TARG_IMAGE} --lta ${RIGID_LTA} \
-            --o ${TMPODIR}/parc.mgz --nearest --keep-precision
+    mri_vol2vol --mov ${IN_BG} --targ ${TARG_IMAGE} --lta ${RIGID_LTA} --o ${TMPODIR}/bg.mgz --trilin --keep-precision
+    mri_vol2vol --mov ${IN_PARC} --targ ${TARG_IMAGE} --lta ${RIGID_LTA} --o ${TMPODIR}/parc.mgz --nearest --keep-precision
     IN_BG=${TMPODIR}/bg.mgz
     IN_PARC=${TMPODIR}/parc.mgz
 fi
 
 ## Apply affine transform
-if [[ ${TransImage} -eq 2 ]]
+if [[ ${TransData} -eq 2 ]]
 then
+    AFFINE_XFM=${RECONOUT}/mri/transforms/talairach.xfm
     TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
-    mri_vol2vol --mov ${IN_BG} --targ ${TARG_IMAGE} \
-            --xfm ${RECONOUT}/mri/transforms/talairach.xfm \
-            --o ${TMPODIR}/bg.mgz --trilin --keep-precision
-    mri_vol2vol --mov ${IN_PARC} --targ ${TARG_IMAGE} \
-            --xfm ${RECONOUT}/mri/transforms/talairach.xfm \
-            --o ${TMPODIR}/parc.mgz --nearest --keep-precision
+    mri_vol2vol --mov ${IN_BG} --targ ${TARG_IMAGE} --xfm ${AFFINE_XFM} --o ${TMPODIR}/bg.mgz --trilin --keep-precision
+    mri_vol2vol --mov ${IN_PARC} --targ ${TARG_IMAGE} --xfm ${AFFINE_XFM} --o ${TMPODIR}/parc.mgz --nearest --keep-precision
     IN_BG=${TMPODIR}/bg.mgz
     IN_PARC=${TMPODIR}/parc.mgz
 fi

@@ -29,7 +29,7 @@ Required arguments:
 Optional arguments:
         -e: surface type (pial/white/inflated; default pial)
         -f: visual mode (basic/full; default basic)
-        -g: transform vertex coordinates into MNI305 space (0/1/2: none/rigid/affine; default 0)
+        -g: transform data into MNI305 space (0/1/2: none/rigid/affine; default 0)
 $segline
 Cortical parcellations available: 
         1. DK
@@ -69,8 +69,8 @@ else
             f) ## visual mode
                 VISMODE=$OPTARG
                 ;;
-            g) ## transform vertex coordinates
-                TransCoords=$OPTARG
+            g) ## transform data into MNI305 space
+                TransData=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -120,16 +120,16 @@ RH_SURF=${RECONOUT}/surf/rh.${SURFTYPE}
 LH_PARC=${RECONOUT}/label/lh.${PARCNAME}.annot
 RH_PARC=${RECONOUT}/label/rh.${PARCNAME}.annot
 
-## If transform vertex coordinates
+## If transform data into MNI305 space
 ## Apply rigid transform
-if [[ ${TransCoords} -eq 1 ]]
+if [[ ${TransData} -eq 1 ]]
 then
     RIGID_LTA=${RECONOUT}/mri/rigid2MNI305.lta
+    SOUR_IMAGE=${RECONOUT}/mri/brain.mgz
+    TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
     if [[ ! -f ${RIGID_LTA} ]]
     then
-        mri_robust_register --mov ${RECONOUT}/mri/brain.mgz \
-            --dst ${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz \
-            --lta ${RIGID_LTA} --satit --iscale
+        mri_robust_register --mov ${SOUR_IMAGE} --dst ${TARG_IMAGE} --lta ${RIGID_LTA} --satit --iscale
     fi
     mris_transform ${LH_SURF} ${RIGID_LTA} ${TMPODIR}/lh.${SURFTYPE}
     mris_transform ${RH_SURF} ${RIGID_LTA} ${TMPODIR}/rh.${SURFTYPE}
@@ -138,7 +138,7 @@ then
 fi
 
 ## Apply affine transform
-if [[ ${TransCoords} -eq 2 ]]
+if [[ ${TransData} -eq 2 ]]
 then
     export SUBJECTS_DIR=$(dirname ${RECONOUT})
     SUBJECT=$(basename ${RECONOUT})
