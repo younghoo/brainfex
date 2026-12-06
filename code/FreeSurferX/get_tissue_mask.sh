@@ -77,7 +77,7 @@ mri_binarize --i ${RECONOUT}/mri/aseg.mgz --o ${OUTDIR}/vent_mask.nii.gz --ventr
 
 ## Check whether the output files exist
 bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${OUTDIR}/bfc.nii.gz -a ${OUTDIR}/brain_mask.nii.gz \
-    -a ${OUTDIR}/gm_mask.nii.gz -a ${OUTDIR}/wm_mask.nii.gz -a ${OUTDIR}/vent_mask.nii.gz
+    -a ${OUTDIR}/brain.nii.gz -a ${OUTDIR}/gm_mask.nii.gz -a ${OUTDIR}/wm_mask.nii.gz -a ${OUTDIR}/vent_mask.nii.gz
 if [[ $? -eq 1 ]]
 then
     echo "BrainFex Error: The extraction of tissue masks failed. Please check !!!"

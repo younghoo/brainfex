@@ -151,7 +151,7 @@ then
 fi
 
 ## Extract TIV as confounding feature
-if [[ ! -f ${OUTDIR}/featuers/ZOTHERS/TIV.txt ]]
+if [[ ! -f ${OUTDIR}/featrues/ZOTHERS/TIV.txt ]]
 then
     {
     bash ${BrainFex}/code/FreeSurferX/extract_TIV.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/features/ZOTHERS -c TIV.txt

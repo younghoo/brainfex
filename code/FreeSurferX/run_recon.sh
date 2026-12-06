@@ -31,6 +31,9 @@ Optional arguments:
         -g: use SynthStrip for skull stripping (0/1; default 0)
         -h: keep fsaverage link (0/1; default 0)
 $segline
+Note:
+        If both T2 and FLAIR are provided, FLAIR takes precedence.   
+$segline
 USAGE
     exit 1
 }
@@ -104,7 +107,7 @@ fi
 ## If FLAIR provided?
 if [[ ! -z ${FLAIRIN} ]]
 then
-    bash ${BrainFex}/code/check_inout.sh -a ${FLAIRIN}
+    bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${FLAIRIN}
     if [[ $? -eq 1 ]]
     then
         exit 1
