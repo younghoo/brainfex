@@ -27,6 +27,7 @@ Required arguments:
 Optional arguments:
         -d: slice fractions of image dimension (start,step,end; default 0.3:0.1:0.7)
         -e: subplot width of a single slice (default 500 px)
+        -f: transform data into MNI305 space (0/1/2: none/rigid/affine; default 0)
 $segline
 USAGE
     exit 1
@@ -38,7 +39,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:" OPT
+    while getopts "a:b:c:d:e:f:" OPT
     do
         case $OPT in
             a) ## recon-all output folder
@@ -55,6 +56,9 @@ else
                 ;;
             e) ## subplot width
                 WIDTH=$OPTARG
+                ;;
+            f) ## transform data space
+                TransData=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -110,15 +114,63 @@ frac_to_slices() {
     done
     echo "${all_slices}"
 }
-DIM=($(mri_info ${RECONOUT}/mri/nu.mgz --dim))
-SLICES=($(frac_to_slices ${FRACS} ${DIM[0]}))
+
+## If transform data into MNI305
+VOLFILE=${RECONOUT}/mri/nu.mgz
+L_P_SURF=${RECONOUT}/surf/lh.pial
+R_P_SURF=${RECONOUT}/surf/rh.pial
+L_W_SURF=${RECONOUT}/surf/lh.white
+R_W_SURF=${RECONOUT}/surf/rh.white
+## Apply rigid transform
+if [[ ${TransData} -eq 1 ]]
+then
+    TRANS_LTA=${RECONOUT}/mri/rigid2MNI305.lta
+    SOUR_IMAGE=${RECONOUT}/mri/brain.mgz
+    TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
+    if [[ ! -f ${TRANS_LTA} ]]
+    then
+        mri_robust_register --mov ${SOUR_IMAGE} --dst ${TARG_IMAGE} --lta ${TRANS_LTA} --satit --iscale
+    fi
+    mri_vol2vol --mov ${VOLFILE} --targ ${TARG_IMAGE} --lta ${TRANS_LTA} --o ${TMPODIR}/nu.mgz --trilin --keep-precision
+    mris_transform ${L_P_SURF} ${TRANS_LTA} ${TMPODIR}/lh.pial
+    mris_transform ${R_P_SURF} ${TRANS_LTA} ${TMPODIR}/rh.pial
+    mris_transform ${L_W_SURF} ${TRANS_LTA} ${TMPODIR}/lh.white
+    mris_transform ${R_W_SURF} ${TRANS_LTA} ${TMPODIR}/rh.white
+    VOLFILE=${TMPODIR}/nu.mgz
+    L_P_SURF=${TMPODIR}/lh.pial
+    R_P_SURF=${TMPODIR}/rh.pial
+    L_W_SURF=${TMPODIR}/lh.white
+    R_W_SURF=${TMPODIR}/rh.white
+fi
+## Apply affine transform
+if [[ ${TransData} -eq 2 ]]
+then
+    TRANS_LTA=${RECONOUT}/mri/affine2MNI305.lta
+    SOUR_IMAGE=${RECONOUT}/mri/brain.mgz
+    TARG_IMAGE=${FREESURFER_HOME}/subjects/fsaverage/mri/brain.mgz
+    if [[ ! -f ${TRANS_LTA} ]]
+    then
+        lta_convert --inmni ${RECONOUT}/mri/transforms/talairach.xfm --outlta ${TRANS_LTA} --src ${SOUR_IMAGE} --trg ${TARG_IMAGE}
+    fi
+    mri_vol2vol --mov ${VOLFILE} --targ ${TARG_IMAGE} --lta ${TRANS_LTA} --o ${TMPODIR}/nu.mgz --trilin --keep-precision
+    mris_transform ${L_P_SURF} ${TRANS_LTA} ${TMPODIR}/lh.pial
+    mris_transform ${R_P_SURF} ${TRANS_LTA} ${TMPODIR}/rh.pial
+    mris_transform ${L_W_SURF} ${TRANS_LTA} ${TMPODIR}/lh.white
+    mris_transform ${R_W_SURF} ${TRANS_LTA} ${TMPODIR}/rh.white
+    VOLFILE=${TMPODIR}/nu.mgz
+    L_P_SURF=${TMPODIR}/lh.pial
+    R_P_SURF=${TMPODIR}/rh.pial
+    L_W_SURF=${TMPODIR}/lh.white
+    R_W_SURF=${TMPODIR}/rh.white
+fi
 
 ## Plot the slices
-VOLFILE=${RECONOUT}/mri/nu.mgz
-L_P_SURF=${RECONOUT}/surf/lh.pial:edgecolor=yellow
-R_P_SURF=${RECONOUT}/surf/rh.pial:edgecolor=yellow
-L_W_SURF=${RECONOUT}/surf/lh.white:edgecolor=blue
-R_W_SURF=${RECONOUT}/surf/rh.white:edgecolor=blue
+DIM=($(mri_info ${VOLFILE} --dim))
+SLICES=($(frac_to_slices ${FRACS} ${DIM[0]}))
+L_P_SURF=${L_P_SURF}:edgecolor=yellow
+R_P_SURF=${R_P_SURF}:edgecolor=yellow
+L_W_SURF=${L_W_SURF}:edgecolor=blue
+R_W_SURF=${R_W_SURF}:edgecolor=blue
 echo "freeview -v ${VOLFILE} -f ${L_P_SURF} ${R_P_SURF} ${L_W_SURF} ${R_W_SURF} --layout 1 --viewsize ${WIDTH} ${WIDTH}" > fv_cmd.txt
 ## Add the slice options
 curr_idx=1
