@@ -128,8 +128,22 @@ else
     done
 fi
 
+## Prepare node info
+NODEINFO=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_node_info.csv
+## Deal with Schaefer Atlas
+if [[ ${PARCNAME} == Schaefer* ]]
+then
+    NODEINFO=${BrainFex}/data/atlases/Schaefer/${PARCNAME}_node_info.csv
+fi
+## Deal with the cortical part of BN Atlas
+if [[ ${PARCNAME} == BNcort ]]
+then
+    NODEINFO=${BrainFex}/data/atlases/BN/BNcort_node_info.csv
+fi
+
 ## Combine lh and rh features, and remove uninteresting data
-Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_cortical_feature.R ${OUTDIR}/lh_${PARCNAME}_${FEATNAME}.txt ${OUTDIR}/rh_${PARCNAME}_${FEATNAME}.txt ${OUTDIR}/${OUTFILE}
+Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_cortical_feature.R ${OUTDIR}/lh_${PARCNAME}_${FEATNAME}.txt \
+    ${OUTDIR}/rh_${PARCNAME}_${FEATNAME}.txt ${OUTDIR}/${OUTFILE} ${NODEINFO}
 
 ## Remove intermediate files
 rm ${OUTDIR}/?h_${PARCNAME}_${FEATNAME}.txt
