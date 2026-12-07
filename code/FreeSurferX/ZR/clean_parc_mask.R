@@ -17,7 +17,7 @@ new_idx <- seq_along(old_idx)
 out_parc <- in_parc
 out_parc[!(out_parc %in% old_idx)] <- 0
 ## Detect missing regions
-present_idx <- unique(out_parc)
+present_idx <- unique(as.vector(out_parc))
 all_missing <- fs_lut[!(old_idx %in% present_idx), 2]
 if (length(all_missing) > 0) {
     warning(sprintf("Missing regions detected: %s", paste(all_missing, collapse = ", ")))
