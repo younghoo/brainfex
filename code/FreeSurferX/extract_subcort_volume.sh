@@ -28,7 +28,7 @@ Required arguments:
         -d: output filename
 $segline
 Subcortical parcellations available: 
-        1. AsegN14: 14 structures from Aseg Atlas including bilateral caudate, putamen, pallidum, hippocampus, amygdala and accumbens
+        1. AsegN14: 14 structures from Aseg Atlas including bilateral thalamus, caudate, putamen, pallidum, hippocampus, amygdala and accumbens
 $segline
 USAGE
     exit 1
@@ -82,8 +82,18 @@ export SUBJECTS_DIR=$(dirname ${RECONOUT})
 SUBJECT=$(basename ${RECONOUT})
 
 ## Extract volume
-asegstats2table --subjects ${SUBJECT} --meas volume --stats ${PARCNAME}.stats --tablefile ${OUTDIR}/tmpo_${PARCNAME}_volume.txt
-Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_subcort_volume.R ${PARCNAME} ${OUTDIR}/tmpo_${PARCNAME}_volume.txt ${OUTDIR}/${OUTFILE}
+asegstats2table --subjects ${SUBJECT} --meas volume --stats ${PARCNAME}.stats --tablefile ${OUTDIR}/tmpo_${PARCNAME}_volume.txt 
+
+## Prepare node info
+NODEINFO=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_node_info.csv
+## Deal with Aseg Atlas
+if [[ ${PARCNAME} == Aseg* ]]
+then
+    NODEINFO=${BrainFex}/data/atlases/Aseg/${PARCNAME}_node_info.csv
+fi
+
+## Clean up the volume data
+Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_subcort_volume.R ${PARCNAME} ${OUTDIR}/tmpo_${PARCNAME}_volume.txt ${OUTDIR}/${OUTFILE} ${NODEINFO}
 
 ## Remove intermediate files
 rm ${OUTDIR}/tmpo_${PARCNAME}_volume.txt
