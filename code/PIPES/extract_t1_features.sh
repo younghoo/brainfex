@@ -24,7 +24,7 @@ bash $0
         -f volume
 $segline
 Required arguments:
-        -a: raw T1 image as input
+        -a: raw T1 image or existing recon-all folder as input
         -b: output folder to save processed results
 Optional arguments:
         -c: cortical parcellations
@@ -67,7 +67,7 @@ else
     while getopts "a:b:c:d:e:f:" OPT
     do
         case $OPT in
-            a) ## T1 input file
+            a) ## T1 input file/folder
                 INPUT=$OPTARG
                 ;;
             b) ## output folder
@@ -100,8 +100,20 @@ then
     exit 1
 fi
 
-## If INPUT file/OUTPUT folder exist?
-bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${INPUT} -b ${OUTDIR}
+## Check input type
+if [[ -f ${INPUT} ]]
+then
+    INPUT_TYPE=RAW
+elif [[ -d ${INPUT} ]]
+then
+    INPUT_TYPE=RECON
+else
+    echo "BrainFex Error: INPUT must be an existing T1 file or recon-all folder. Please check !!!"
+    exit 1
+fi
+
+## If OUTPUT folder exists?
+bash ${BrainFex}/code/ZOTHERS/check_inout.sh -b ${OUTDIR}
 if [[ $? -eq 1 ]]
 then
     exit 1
@@ -114,14 +126,26 @@ CURRDATE=$(date +%Y%m%d_%H%M%S)
 LOGFILE=${LOGDIR}/run_log_${CURRDATE}.txt
 bash ${BrainFex}/code/ZOTHERS/check_all_env.sh > ${LOGFILE} 2>&1
 
-## Run recon-all pipeline
+## Run recon-all only for T1 input
+if [[ ${INPUT_TYPE} == RAW ]]
+then
+    RECONOUT=${OUTDIR}/reconout
+    if [[ ! -d ${RECONOUT} ]]
+    then
+        {
+        bash ${BrainFex}/code/FreeSurferX/run_recon.sh -a ${INPUT} -b ${OUTDIR} -c reconout
+        } >> ${LOGFILE} 2>&1
+    fi
+else
+    RECONOUT=${INPUT}
+fi
+
+## Check surface reconstruction
 if [[ ! -f ${OUTDIR}/qc/surf_recon.png ]]
 then
     {
-    bash ${BrainFex}/code/FreeSurferX/run_recon.sh -a ${INPUT} -b ${OUTDIR} -c reconout 
-    ## Check surface reconstruction quality
     mkdir -p ${OUTDIR}/qc
-    bash ${BrainFex}/code/FreeSurferX/check_surface_recon.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/qc -c surf_recon.png
+    bash ${BrainFex}/code/FreeSurferX/check_surface_recon.sh -a ${RECONOUT} -b ${OUTDIR}/qc -c surf_recon.png
     } >> ${LOGFILE} 2>&1
 fi
 
@@ -130,7 +154,7 @@ if [[ ! -f ${OUTDIR}/qc/vent_mask.png ]]
 then
     {
     mkdir -p ${OUTDIR}/masks
-    bash ${BrainFex}/code/FreeSurferX/get_tissue_mask.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/masks
+    bash ${BrainFex}/code/FreeSurferX/get_tissue_mask.sh -a ${RECONOUT} -b ${OUTDIR}/masks
     ## Make figures for fast quality check
     bash ${BrainFex}/code/FSLX/plot_ortho_slices.sh -a ${OUTDIR}/masks/bfc.nii.gz -b ${OUTDIR}/masks/brain_mask.nii.gz \
         -c ${OUTDIR}/qc -d brain_mask.png -f 2
@@ -146,7 +170,7 @@ if [[ ! -f ${OUTDIR}/features/ZOTHERS/EulerNum.txt ]]
 then
     {
     mkdir -p ${OUTDIR}/features/ZOTHERS
-    bash ${BrainFex}/code/FreeSurferX/extract_Euler.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/features/ZOTHERS -c EulerNum.txt
+    bash ${BrainFex}/code/FreeSurferX/extract_Euler.sh -a ${RECONOUT} -b ${OUTDIR}/features/ZOTHERS -c EulerNum.txt
     } >> ${LOGFILE} 2>&1
 fi
 
@@ -154,7 +178,7 @@ fi
 if [[ ! -f ${OUTDIR}/featrues/ZOTHERS/TIV.txt ]]
 then
     {
-    bash ${BrainFex}/code/FreeSurferX/extract_TIV.sh -a ${OUTDIR}/reconout -b ${OUTDIR}/features/ZOTHERS -c TIV.txt
+    bash ${BrainFex}/code/FreeSurferX/extract_TIV.sh -a ${RECONOUT} -b ${OUTDIR}/features/ZOTHERS -c TIV.txt
     } >> ${LOGFILE} 2>&1
 fi
 
@@ -171,26 +195,35 @@ then
         if [[ ! -f ${OUTDIR}/qc/${curr_parc}_surface.png ]]
         then
             ## Apply the parcellation atlas to cortex
-            bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1
+            bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${RECONOUT} -b ${curr_parc} -c 1
             ## Extract volume parcellation masks for quality check and future use
-            bash ${BrainFex}/code/FreeSurferX/get_parc_mask.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1 \
+            bash ${BrainFex}/code/FreeSurferX/get_parc_mask.sh -a ${RECONOUT} -b ${curr_parc} -c 1 \
                 -d ${OUTDIR}/masks -e ${curr_parc}.nii.gz
             ## Make figures for fast quality check
-            bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 1 \
+            bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${RECONOUT} -b ${curr_parc} -c 1 \
                 -d ${OUTDIR}/qc -e ${curr_parc}_volume.png
-            bash ${BrainFex}/code/FreeSurferX/check_surface_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
-                -c ${OUTDIR}/qc -d ${curr_parc}_surface.png
+            bash ${BrainFex}/code/FreeSurferX/check_surface_parc.sh -a ${RECONOUT} -b ${curr_parc} \
+                -c ${OUTDIR}/qc -d ${curr_parc}_surface.png -f full -g 1
         fi
         ## Loop each feature
         for curr_feat in "${CORTFEATLIST[@]}"
         do
             if [[ ! -f ${OUTDIR}/features/cortical/${curr_parc}_${curr_feat}.txt ]]
             then
-                bash ${BrainFex}/code/FreeSurferX/extract_cortical_feature.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
+                bash ${BrainFex}/code/FreeSurferX/extract_cortical_feature.sh -a ${RECONOUT} -b ${curr_parc} \
                     -c ${curr_feat} -d ${OUTDIR}/features/cortical -e ${curr_parc}_${curr_feat}.txt
             fi
         done
     done
+    } >> ${LOGFILE} 2>&1
+fi
+
+## Always generate figure for DK surface parcellation to check surface parcellation quality
+if [[ ! -f ${OUTDIR}/qc/DK_surface.png ]]
+then
+    {
+    bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${RECONOUT} -b DK -c 1
+    bash ${BrainFex}/code/FreeSurferX/check_surface_parc.sh -a ${RECONOUT} -b DK -c ${OUTDIR}/qc -d DK_surface.png -f full -g 1
     } >> ${LOGFILE} 2>&1
 fi
 
@@ -207,12 +240,12 @@ then
         if [[ ! -f ${OUTDIR}/qc/${curr_parc}.png ]]
         then
             ## Apply the parcellation atlas to subcortex
-            bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2
+            bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${RECONOUT} -b ${curr_parc} -c 2
             ## Extract volume parcellation masks for quality check and future use
-            bash ${BrainFex}/code/FreeSurferX/get_parc_mask.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2 \
+            bash ${BrainFex}/code/FreeSurferX/get_parc_mask.sh -a ${RECONOUT} -b ${curr_parc} -c 2 \
                 -d ${OUTDIR}/masks -e ${curr_parc}.nii.gz
             ## Make figures for fast quality check
-            bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${OUTDIR}/reconout -b ${curr_parc} -c 2 \
+            bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${RECONOUT} -b ${curr_parc} -c 2 \
                 -d ${OUTDIR}/qc -e ${curr_parc}.png
         fi
         ## Loop each feature
@@ -220,11 +253,20 @@ then
         do
             if [[ ! -f ${OUTDIR}/features/subcort/${curr_parc}_${curr_feat}.txt ]]
             then
-                bash ${BrainFex}/code/FreeSurferX/extract_subcort_volume.sh -a ${OUTDIR}/reconout -b ${curr_parc} \
+                bash ${BrainFex}/code/FreeSurferX/extract_subcort_volume.sh -a ${RECONOUT} -b ${curr_parc} \
                     -c ${OUTDIR}/features/subcort -d ${curr_parc}_${curr_feat}.txt
             fi
         done
     done
+    } >> ${LOGFILE} 2>&1
+fi
+
+## Always generate figure for AsegN14 subcortical parcellation to check volume parcellation quality
+if [[ ! -f ${OUTDIR}/qc/AsegN14.png ]]
+then
+    {
+    bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${RECONOUT} -b AsegN14 -c 2
+    bash ${BrainFex}/code/FreeSurferX/check_volume_parc.sh -a ${RECONOUT} -b AsegN14 -c 2 -d ${OUTDIR}/qc -e AsegN14.png
     } >> ${LOGFILE} 2>&1
 fi
 
