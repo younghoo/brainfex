@@ -107,7 +107,7 @@ then
     FSAVG_CREATED=0
     if [[ ! -e ${SUBJECTS_DIR}/fsaverage && ! -L ${SUBJECTS_DIR}/fsaverage ]]
     then
-        ln -sn ${FREESURFER_HOME}/subjects/fsaverage ${SUBJECTS_DIR}/fsaverage
+        ln -s ${FREESURFER_HOME}/subjects/fsaverage ${SUBJECTS_DIR}/fsaverage
         FSAVG_CREATED=1
     fi
     for curr_hemi in lh rh

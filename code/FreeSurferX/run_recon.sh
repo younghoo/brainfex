@@ -25,8 +25,8 @@ Required arguments:
         -b: output directory
         -c: folder to save recon-all output
 Optional arguments:
-        -d: use T2 to refine surface
-        -e: use FLAIR to refine surface
+        -d: raw T2 image as input to refine surface
+        -e: raw FLAIR image as input to refine surface
         -f: number of CPU cores for parallel computation (default 1)
         -g: use SynthStrip for skull stripping (0/1; default 0)
         -h: keep fsaverage link (0/1; default 0)
