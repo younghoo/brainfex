@@ -75,26 +75,6 @@ fi
 if [[ ${ATLASTYPE} -eq 1 ]]
 then
     case ${PARCNAME} in
-        DK) ## Deal with DK Atlas
-            cd ${RECONOUT}/label
-            ln -s lh.aparc.annot lh.${PARCNAME}.annot
-            ln -s rh.aparc.annot rh.${PARCNAME}.annot
-            cd ${RECONOUT}/mri
-            ln -s aparc+aseg.mgz ${PARCNAME}+aseg.mgz
-            cd ${RECONOUT}/stats
-            ln -s lh.aparc.stats lh.${PARCNAME}.stats
-            ln -s rh.aparc.stats rh.${PARCNAME}.stats
-            ;;
-        Destrieux) ## Deal with Destrieux Atlas
-            cd ${RECONOUT}/label
-            ln -s lh.aparc.a2009s.annot lh.${PARCNAME}.annot
-            ln -s rh.aparc.a2009s.annot rh.${PARCNAME}.annot
-            cd ${RECONOUT}/mri
-            ln -s aparc.a2009s+aseg.mgz ${PARCNAME}+aseg.mgz
-            cd ${RECONOUT}/stats
-            ln -s lh.aparc.a2009s.stats lh.${PARCNAME}.stats
-            ln -s rh.aparc.a2009s.stats rh.${PARCNAME}.stats
-            ;;
         Schaefer*) ## Deal with Schaefer Atlas
             LHFILE=${BrainFex}/data/atlases/Schaefer/lh.${PARCNAME}.annot
             RHFILE=${BrainFex}/data/atlases/Schaefer/rh.${PARCNAME}.annot
