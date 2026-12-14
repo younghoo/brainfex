@@ -124,6 +124,7 @@ then
     ## Deal with Aseg Atlas
     if [[ ${PARCNAME} == Aseg* ]]
     then
+        IN_PARC=${RECONOUT}/mri/aseg.mgz
         FSLUT=${BrainFex}/data/atlases/Aseg/${PARCNAME}_FS_LUT.txt
     fi
 fi

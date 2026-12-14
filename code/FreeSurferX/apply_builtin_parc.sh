@@ -99,10 +99,8 @@ then
     ## Deal with Aseg Atlas
     if [[ ${PARCNAME} == Aseg* ]]
     then
-        cd ${RECONOUT}/mri
-        ln -s aseg.mgz ${PARCNAME}.mgz
-        cd ${RECONOUT}/stats
-        ln -s aseg.stats ${PARCNAME}.stats
+        MGZ_FILE=${RECONOUT}/mri/aseg.mgz
+        STATS_FILE=${RECONOUT}/stats/aseg.stats
     fi
 fi
 
@@ -112,7 +110,7 @@ then
     bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${RECONOUT}/label/lh.${PARCNAME}.annot -a ${RECONOUT}/label/rh.${PARCNAME}.annot \
         -a ${RECONOUT}/mri/${PARCNAME}+aseg.mgz -a ${RECONOUT}/stats/lh.${PARCNAME}.stats -a ${RECONOUT}/stats/rh.${PARCNAME}.stats
 else
-    bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${RECONOUT}/mri/${PARCNAME}.mgz -a ${RECONOUT}/stats/${PARCNAME}.stats 
+    bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${MGZ_FILE} -a ${STATS_FILE} 
 fi
 if [[ $? -eq 1 ]]
 then

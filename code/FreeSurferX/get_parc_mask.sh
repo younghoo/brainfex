@@ -99,6 +99,10 @@ fi
 if [[ ${ATLASTYPE} -eq 2 ]]
 then
     IN_PARC=${RECONOUT}/mri/${PARCNAME}.mgz
+    if [[ ${PARCNAME} == Aseg* ]]
+    then
+        IN_PARC=${RECONOUT}/mri/aseg.mgz
+    fi
     mri_convert ${IN_PARC} ${OUTDIR}/tmpo_${PARCNAME}.nii.gz
 fi
 

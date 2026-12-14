@@ -82,7 +82,12 @@ export SUBJECTS_DIR=$(dirname ${RECONOUT})
 SUBJECT=$(basename ${RECONOUT})
 
 ## Extract volume
-asegstats2table --subjects ${SUBJECT} --meas volume --stats ${PARCNAME}.stats --tablefile ${OUTDIR}/tmpo_${PARCNAME}_volume.txt 
+STATS_FILE=${PARCNAME}.stats
+if [[ ${PARCNAME} == Aseg* ]]
+then
+    STATS_FILE=aseg.stats
+fi
+asegstats2table --subjects ${SUBJECT} --meas volume --stats ${STATS_FILE} --tablefile ${OUTDIR}/tmpo_${PARCNAME}_volume.txt 
 
 ## Prepare node info
 NODEINFO=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_node_info.csv
