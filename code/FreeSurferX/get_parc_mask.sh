@@ -35,6 +35,7 @@ Cortical parcellations available:
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
+        6. HCPMMPN350
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -119,6 +120,10 @@ fi
 if [[ ${PARCNAME} == BNcort ]]
 then
     FSLUT=${BrainFex}/data/atlases/BN/${PARCNAME}_FS_LUT.txt
+fi
+if [[ ${PARCNAME} == HCPMMP* ]]
+then
+    FSLUT=${BrainFex}/data/atlases/HCPMMP/${PARCNAME}_FS_LUT.txt
 fi
 Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_parc_mask.R ${OUTDIR}/tmpo_${PARCNAME}.nii.gz ${FSLUT} ${OUTDIR}/${OUTFILE} 1
 

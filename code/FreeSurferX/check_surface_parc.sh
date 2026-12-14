@@ -37,6 +37,7 @@ Cortical parcellations available:
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
+        6. HCPMMPN350
 $segline
 USAGE
     exit 1

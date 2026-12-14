@@ -38,6 +38,7 @@ Cortical parcellations available:
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
+        6. HCPMMPN350
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area

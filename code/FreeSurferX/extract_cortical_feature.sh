@@ -35,6 +35,7 @@ Cortical arcellations available:
         3. DK308
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
+        6. HCPMMPN350
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area
@@ -139,6 +140,11 @@ fi
 if [[ ${PARCNAME} == BNcort ]]
 then
     NODEINFO=${BrainFex}/data/atlases/BN/BNcort_node_info.csv
+fi
+## Deal with HCPMMP Atlas
+if [[ ${PARCNAME} == HCPMMP* ]]
+then
+    NODEINFO=${BrainFex}/data/atlases/HCPMMP/${PARCNAME}_node_info.csv
 fi
 
 ## Combine lh and rh features, and remove uninteresting data
