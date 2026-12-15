@@ -195,7 +195,7 @@ then
     ## Loop each parcellation
     for curr_parc in "${CORTPARCLIST[@]}"
     do
-        if [[ ! -f ${OUTDIR}/qc/${curr_parc}.png ]]
+        if [[ ! -f ${OUTDIR}/qc/${curr_parc}.png ]] || [[ ! -f ${OUTDIR}/masks/${curr_parc}.nii.gz ]]
         then
             ## Apply the parcellation atlas to cortex
             bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${RECONOUT} -b ${curr_parc} -c 1
@@ -238,7 +238,7 @@ then
     ## Loop each parcellation
     for curr_parc in "${SUBCPARCLIST[@]}"
     do
-        if [[ ! -f ${OUTDIR}/qc/${curr_parc}.png ]]
+        if [[ ! -f ${OUTDIR}/qc/${curr_parc}.png ]] || [[ ! -f ${OUTDIR}/masks/${curr_parc}.nii.gz ]]
         then
             ## Apply the parcellation atlas to subcortex
             bash ${BrainFex}/code/FreeSurferX/apply_builtin_parc.sh -a ${RECONOUT} -b ${curr_parc} -c 2

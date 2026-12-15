@@ -22,6 +22,7 @@ echo $segline
 Rscript -e "cat(R.version.string, '\n')"
 echo "stringr: $(Rscript -e "cat(as.character(packageVersion('stringr')))")"
 echo "RNifti: $(Rscript -e "cat(as.character(packageVersion('RNifti')))")"
+echo "freesurferformats: $(Rscript -e "cat(as.character(packageVersion('freesurferformats')))")"
 
 ## Check dependent neuroimaging software packages
 echo $segline
