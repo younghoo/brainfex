@@ -12,7 +12,7 @@ fi
 Usage () {
     cat <<USAGE
 $segline
-This script extracts a specified parcellation mask from recon-all output 
+This script extracts a specified volume parcellation mask from recon-all output 
 $segline
 Usage example:
 bash $0 
@@ -125,7 +125,7 @@ if [[ ${PARCNAME} == HCPMMP* ]]
 then
     FSLUT=${BrainFex}/data/atlases/HCPMMP/${PARCNAME}_FS_LUT.txt
 fi
-Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_parc_mask.R ${OUTDIR}/tmpo_${PARCNAME}.nii.gz ${FSLUT} ${OUTDIR}/${OUTFILE} 1
+Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_volume_parc.R ${OUTDIR}/tmpo_${PARCNAME}.nii.gz ${FSLUT} ${OUTDIR}/${OUTFILE} 1
 
 ## Remove temporary files
 rm ${OUTDIR}/tmpo_${PARCNAME}.nii.gz

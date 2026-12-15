@@ -136,7 +136,7 @@ then
 fi
 ## Select regions of interest
 mri_convert ${IN_PARC} tmpo_${PARCNAME}.nii.gz
-Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_parc_mask.R tmpo_${PARCNAME}.nii.gz ${FSLUT} tmpo_${PARCNAME}_clean.nii.gz 0
+Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_volume_parc.R tmpo_${PARCNAME}.nii.gz ${FSLUT} tmpo_${PARCNAME}_clean.nii.gz 0
 IN_PARC=${TMPODIR}/tmpo_${PARCNAME}_clean.nii.gz
 IN_BG=${RECONOUT}/mri/brain.mgz
 

@@ -5,6 +5,7 @@
 ## Brain parcellation
 1. run_surface_parc.sh: parcellate cortex using external atlases
 2. apply_builtin_parc.sh: apply builtin parcellations
+3. ZR/clean_surface_parc.R: apply cortical masking for surface parcellation
 
 ## Feature extraction
 1. extract_TIV.sh: extract TIV measure
@@ -17,8 +18,8 @@
 
 ## Mask extraction
 1. get_tissue_mask.sh: extract tissue masks
-2. get_parc_mask.sh: extract parcellation masks
-3. ZR/clean_parc_mask.R: extract parcellation masks in final form
+2. get_volume_parc.sh: extract parcellation masks
+3. ZR/clean_volume_parc.R: extract volume parcellation masks in final form
 
 ## Visualization
 1. check_surface_parc.sh: make a figure of builtin surface parcellation for quality check
