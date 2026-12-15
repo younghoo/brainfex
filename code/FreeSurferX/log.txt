@@ -26,4 +26,5 @@
 2. plot_volume_parc.sh: make a figure of volume parcellation for quality check
 3. check_volume_parc.sh: make a figure of builtin volume parcellation for quality check
 4. check_surfce_recon.sh: make a figure of surface reconstruction for quality check
+5. plot_volume_mask.sh: make a figure of volume mask for quality check
 
