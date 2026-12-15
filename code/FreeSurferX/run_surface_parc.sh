@@ -121,16 +121,21 @@ then
             CURRFILE=${RHFILE}
         fi
         mri_surf2surf --srcsubject fsaverage --trgsubject $SUBJECT --hemi ${curr_hemi} --sval-annot ${CURRFILE} \
-            --tval ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.annot
-        ## Calculate summary statistics of morphological features based on the parcellation result
-        mris_anatomical_stats -mgz -cortex ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.cortex.label \
-            -f ${SUBJECTS_DIR}/${SUBJECT}/stats/${curr_hemi}.${OUTNAME}.stats -b \
-            -a ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.annot ${SUBJECT} ${curr_hemi} white
+            --tval ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.unmasked.annot
     done
     if [[ ${KeepFSAVG} -ne 1 && ${FSAVG_CREATED} -eq 1 ]]
     then
         rm ${SUBJECTS_DIR}/fsaverage
     fi
+    ## Mask parcellation by cortex.label and calculate coverage
+    Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_surface_parc.R \
+        ${SUBJECTS_DIR}/${SUBJECT}/label/lh.${OUTNAME}.unmasked.annot \
+        ${SUBJECTS_DIR}/${SUBJECT}/label/rh.${OUTNAME}.unmasked.annot \
+        ${SUBJECTS_DIR}/${SUBJECT}/label/lh.cortex.label \
+        ${SUBJECTS_DIR}/${SUBJECT}/label/rh.cortex.label \
+        ${SUBJECTS_DIR}/${SUBJECT}/label/lh.${OUTNAME}.annot \
+        ${SUBJECTS_DIR}/${SUBJECT}/label/rh.${OUTNAME}.annot \
+        ${SUBJECTS_DIR}/${SUBJECT}/stats/${OUTNAME}_coverage.txt
 fi
 
 ## Parcellate the cortex using gcs files
@@ -146,11 +151,16 @@ then
         fi        
         mris_ca_label -l ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.cortex.label ${SUBJECT} ${curr_hemi} \
             ${SUBJECTS_DIR}/${SUBJECT}/surf/${curr_hemi}.sphere.reg ${CURRFILE} ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.annot
-        mris_anatomical_stats -mgz -cortex ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.cortex.label \
-            -f ${SUBJECTS_DIR}/${SUBJECT}/stats/${curr_hemi}.${OUTNAME}.stats -b \
-            -a ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.annot ${SUBJECT} ${curr_hemi} white
       done
 fi
+
+## Calculate summary statistics of morphological features based on the parcellation result
+for curr_hemi in lh rh
+do
+    mris_anatomical_stats -mgz -cortex ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.cortex.label \
+        -f ${SUBJECTS_DIR}/${SUBJECT}/stats/${curr_hemi}.${OUTNAME}.stats -b \
+        -a ${SUBJECTS_DIR}/${SUBJECT}/label/${curr_hemi}.${OUTNAME}.annot ${SUBJECT} ${curr_hemi} white
+done
 
 ## Map cortical parcellation to volume space
 if [[ $SURF2VOL -eq 1 ]]
@@ -167,6 +177,17 @@ bash ${BrainFex}/code/ZOTHERS/check_inout.sh \
 if [[ $? -eq 1 ]]
 then
     echo "BrainFex Error: The cortical parcellation failed. Please check !!!"
+    exit 1
+fi
+
+## Check parcellation coverage file
+if [[ ${ATLASTYPE} -eq 1 ]]
+then
+    bash ${BrainFex}/code/ZOTHERS/check_inout.sh -a ${SUBJECTS_DIR}/${SUBJECT}/stats/${OUTNAME}_coverage.txt
+fi
+if [[ $? -eq 1 ]]
+then
+    echo "BrainFex Error: Parcellation coverage file missing. Please check !!!"
     exit 1
 fi
 
