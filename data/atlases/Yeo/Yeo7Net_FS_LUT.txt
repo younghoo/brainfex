@@ -1,0 +1,15 @@
+#NodeIndex NodeName R G B A
+1001 lh_Vis 120 18 134 0
+1002 lh_SomMot 70 130 180 0
+1003 lh_DorsAttn 0 118 14 0
+1004 lh_SalVentAttn 196 58 250 0
+1005 lh_Limbic 220 248 164 0
+1006 lh_Cont 230 148 34 0
+1007 lh_Default 205 62 78 0
+2001 rh_Vis 120 18 134 0
+2002 rh_SomMot 70 130 180 0
+2003 rh_DorsAttn 0 118 14 0
+2004 rh_SalVentAttn 196 58 250 0
+2005 rh_Limbic 220 248 164 0
+2006 rh_Cont 230 148 34 0
+2007 rh_Default 205 62 78 0

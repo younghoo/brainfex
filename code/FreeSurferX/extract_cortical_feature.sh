@@ -36,6 +36,7 @@ Cortical arcellations available:
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
         6. HCPMMPN350
+        7. Yeo7Net/Yeo17Net
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area
@@ -145,6 +146,11 @@ fi
 if [[ ${PARCNAME} == HCPMMP* ]]
 then
     NODEINFO=${BrainFex}/data/atlases/HCPMMP/${PARCNAME}_node_info.csv
+fi
+## Deal with Yeo Atlas
+if [[ ${PARCNAME} == Yeo* ]]
+then
+    NODEINFO=${BrainFex}/data/atlases/Yeo/${PARCNAME}_node_info.csv
 fi
 
 ## Combine lh and rh features, and remove uninteresting data

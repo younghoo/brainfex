@@ -36,6 +36,7 @@ Cortical parcellations available:
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
         6. HCPMMPN350
+        7. Yeo7Net/Yeo17Net
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -124,6 +125,11 @@ fi
 if [[ ${PARCNAME} == HCPMMP* ]]
 then
     FSLUT=${BrainFex}/data/atlases/HCPMMP/${PARCNAME}_FS_LUT.txt
+fi
+## Deal with Yeo Atlas
+if [[ ${PARCNAME} == Yeo* ]]
+then
+    FSLUT=${BrainFex}/data/atlases/Yeo/${PARCNAME}_FS_LUT.txt
 fi
 Rscript ${BrainFex}/code/FreeSurferX/ZR/clean_volume_parc.R ${OUTDIR}/tmpo_${PARCNAME}.nii.gz ${FSLUT} ${OUTDIR}/${OUTFILE} 1
 

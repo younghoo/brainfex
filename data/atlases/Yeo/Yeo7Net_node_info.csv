@@ -1,0 +1,15 @@
+NodeID,NodeName,ModuleName
+N01,lh_Vis,Vis
+N02,lh_SomMot,SomMot
+N03,lh_DorsAttn,DorsAttn
+N04,lh_SalVentAttn,SalVentAttn
+N05,lh_Limbic,Limbic
+N06,lh_Cont,Cont
+N07,lh_Default,Default
+N08,rh_Vis,Vis
+N09,rh_SomMot,SomMot
+N10,rh_DorsAttn,DorsAttn
+N11,rh_SalVentAttn,SalVentAttn
+N12,rh_Limbic,Limbic
+N13,rh_Cont,Cont
+N14,rh_Default,Default

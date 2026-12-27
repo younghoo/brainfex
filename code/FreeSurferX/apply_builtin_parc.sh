@@ -32,6 +32,7 @@ Cortical parcellations available:
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
         6. HCPMMPN350
+        7. Yeo7Net/Yeo17Net
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -89,6 +90,11 @@ then
         HCPMMP*) ## Deal with HCPMMP Atlas
             LHFILE=${BrainFex}/data/atlases/HCPMMP/lh.${PARCNAME}.annot
             RHFILE=${BrainFex}/data/atlases/HCPMMP/rh.${PARCNAME}.annot
+            bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
+            ;;
+        Yeo*) ## Deal with Yeo Atlas
+            LHFILE=${BrainFex}/data/atlases/Yeo/lh.${PARCNAME}.annot
+            RHFILE=${BrainFex}/data/atlases/Yeo/rh.${PARCNAME}.annot
             bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
             ;;
         *) ## Deal with other atlases

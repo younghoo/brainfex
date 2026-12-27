@@ -38,6 +38,7 @@ Cortical parcellations available:
         4. Schaefer100/Schaefer200/Schaefer300/Schaefer400
         5. BNcort
         6. HCPMMPN350
+        7. Yeo7Net/Yeo17Net
 $segline
 USAGE
     exit 1
