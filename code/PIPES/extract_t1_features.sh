@@ -40,6 +40,7 @@ Cortical parcellations available:
         5. BNcort
         6. HCPMMPN350
         7. Yeo7Net/Yeo17Net
+        8. GordonN286
 Cortical features available: 
         1. thickness, mean thickness
         2. area, surface area

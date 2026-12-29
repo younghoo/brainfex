@@ -39,6 +39,7 @@ Cortical parcellations available:
         5. BNcort
         6. HCPMMPN350
         7. Yeo7Net/Yeo17Net
+        8. GordonN286
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -126,6 +127,11 @@ then
     if [[ ${PARCNAME} == Yeo* ]]
     then
         FSLUT=${BrainFex}/data/atlases/Yeo/${PARCNAME}_FS_LUT.txt
+    fi
+    ## Deal with Gordon Atlas
+    if [[ ${PARCNAME} == Gordon* ]]
+    then
+        FSLUT=${BrainFex}/data/atlases/Gordon/${PARCNAME}_FS_LUT.txt
     fi
 fi
 ## Deal with subcortical parcellation

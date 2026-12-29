@@ -39,6 +39,7 @@ Cortical parcellations available:
         5. BNcort
         6. HCPMMPN350
         7. Yeo7Net/Yeo17Net
+        8. GordonN286
 $segline
 USAGE
     exit 1
@@ -154,7 +155,7 @@ fi
 if [[ ${VISMODE} == basic ]]
 then
     ## Plot the left surface in different views
-    echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "freeview -f ${LH_SURF}:annot=${LH_PARC}:curvature_method=off --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 0 -ss L1_lateral.png" >> fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
@@ -162,7 +163,7 @@ then
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
     ## Plot the right surface in different views
-    echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "freeview -f ${RH_SURF}:annot=${RH_PARC}:curvature_method=off --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss R1_lateral.png" >> fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
@@ -179,7 +180,7 @@ fi
 if [[ ${VISMODE} == full ]]
 then
     ## Plot the left surface in different views
-    echo "freeview -f ${LH_SURF}:annot=${LH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "freeview -f ${LH_SURF}:annot=${LH_PARC}:curvature_method=off --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 0 -ss L1_lateral.png" >> fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
@@ -191,7 +192,7 @@ then
     echo "-quit" >> fv_cmd.txt
     xvfb-run -a freeview -cmd fv_cmd.txt
     ## Plot the right surface in different views
-    echo "freeview -f ${RH_SURF}:annot=${RH_PARC} --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
+    echo "freeview -f ${RH_SURF}:annot=${RH_PARC}:curvature_method=off --layout 1 -viewport 3d --viewsize 600 600" > fv_cmd.txt
     echo "-view left" >> fv_cmd.txt
     echo "-cam Azimuth 180 -ss R1_lateral.png" >> fv_cmd.txt
     echo "-view left" >> fv_cmd.txt

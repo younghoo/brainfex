@@ -33,6 +33,7 @@ Cortical parcellations available:
         5. BNcort
         6. HCPMMPN350
         7. Yeo7Net/Yeo17Net
+        8. GordonN286
 Subcortical parcellations available:
         1. AsegN14
 $segline
@@ -95,6 +96,11 @@ then
         Yeo*) ## Deal with Yeo Atlas
             LHFILE=${BrainFex}/data/atlases/Yeo/lh.${PARCNAME}.annot
             RHFILE=${BrainFex}/data/atlases/Yeo/rh.${PARCNAME}.annot
+            bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
+            ;;
+        Gordon*) ## Deal with Gordon Atlas
+            LHFILE=${BrainFex}/data/atlases/Gordon/lh.${PARCNAME}.annot
+            RHFILE=${BrainFex}/data/atlases/Gordon/rh.${PARCNAME}.annot
             bash ${BrainFex}/code/FreeSurferX/run_surface_parc.sh -a ${RECONOUT} -b 1 -c ${LHFILE} -d ${RHFILE} -e ${PARCNAME}
             ;;
         *) ## Deal with other atlases
