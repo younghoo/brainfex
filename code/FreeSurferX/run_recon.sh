@@ -30,6 +30,7 @@ Optional arguments:
         -f: number of CPU cores for parallel computation (default 1)
         -g: use SynthStrip for skull stripping (0/1; default 0)
         -h: keep fsaverage link (0/1; default 0)
+        -i: keep high resolution (0/1; default 0)
 $segline
 Note:
         If both T2 and FLAIR are provided, FLAIR takes precedence.   
@@ -44,7 +45,7 @@ then
     Usage >&2
     exit 1
 else
-    while getopts "a:b:c:d:e:f:g:h:" OPT
+    while getopts "a:b:c:d:e:f:g:h:i:" OPT
     do
         case $OPT in
             a) ## T1 input file
@@ -70,6 +71,9 @@ else
                 ;;
             h) ## keep fsaverage link
                 KeepFSAVG=$OPTARG
+                ;;
+            i) ## keep high resolution
+                HighRes=$OPTARG
                 ;;
             *) ## invalid option
                 echo "BrainFex Error: Unrecognized option -$OPT $OPTARG. Please check !!!"
@@ -126,6 +130,12 @@ if [[ ${SynthStrip} -eq 1 ]]
 then
     export FS_ALLOW_DEEP=1
     MOREPARAS="${MOREPARAS} -synthstrip"
+fi
+
+## If keep high resolution?
+if [[ ${HighRes} -eq 1 ]]
+then
+    MOREPARAS="${MOREPARAS} -cm"
 fi
 
 ## Run the default pipeline of recon-all
