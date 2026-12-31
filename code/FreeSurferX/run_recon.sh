@@ -30,10 +30,12 @@ Optional arguments:
         -f: number of CPU cores for parallel computation (default 1)
         -g: use SynthStrip for skull stripping (0/1; default 0)
         -h: keep fsaverage link (0/1; default 0)
-        -i: keep high resolution (0/1; default 0)
+        -i: high resolution mode (0/1/2; default 0)
 $segline
 Note:
-        If both T2 and FLAIR are provided, FLAIR takes precedence.   
+        If both T2 and FLAIR are provided, FLAIR takes precedence.
+        -i 1: high-resolution volumes, no surface decimation.
+        -i 2: high-resolution volumes with surface decimation.   
 $segline
 USAGE
     exit 1
@@ -72,7 +74,7 @@ else
             h) ## keep fsaverage link
                 KeepFSAVG=$OPTARG
                 ;;
-            i) ## keep high resolution
+            i) ## high resolution mode
                 HighRes=$OPTARG
                 ;;
             *) ## invalid option
@@ -132,10 +134,15 @@ then
     MOREPARAS="${MOREPARAS} -synthstrip"
 fi
 
-## If keep high resolution?
+## High resolution mode
+HighRes=0
 if [[ ${HighRes} -eq 1 ]]
 then
     MOREPARAS="${MOREPARAS} -cm"
+fi
+if [[ ${HighRes} -eq 2 ]]
+then
+    MOREPARAS="${MOREPARAS} -cm -decimate"
 fi
 
 ## Run the default pipeline of recon-all

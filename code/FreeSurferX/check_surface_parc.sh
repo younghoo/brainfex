@@ -134,8 +134,8 @@ then
     then
         mri_robust_register --mov ${SOUR_IMAGE} --dst ${TARG_IMAGE} --lta ${RIGID_LTA} --satit --iscale
     fi
-    mris_transform ${LH_SURF} ${RIGID_LTA} ${TMPODIR}/lh.${SURFTYPE}
-    mris_transform ${RH_SURF} ${RIGID_LTA} ${TMPODIR}/rh.${SURFTYPE}
+    mris_apply_reg --lta ${LH_SURF} ${RIGID_LTA} ${TMPODIR}/lh.${SURFTYPE}
+    mris_apply_reg --lta ${RH_SURF} ${RIGID_LTA} ${TMPODIR}/rh.${SURFTYPE}
     LH_SURF=${TMPODIR}/lh.${SURFTYPE}
     RH_SURF=${TMPODIR}/rh.${SURFTYPE}
 fi

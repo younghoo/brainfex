@@ -145,10 +145,10 @@ then
     fi
     ## Apply the transform
     mri_vol2vol --mov ${VOLFILE} --targ ${TARG_IMAGE} --lta ${TRANS_LTA} --o ${TMPODIR}/nu.mgz --trilin --keep-precision
-    mris_transform ${L_P_SURF} ${TRANS_LTA} ${TMPODIR}/lh.pial
-    mris_transform ${R_P_SURF} ${TRANS_LTA} ${TMPODIR}/rh.pial
-    mris_transform ${L_W_SURF} ${TRANS_LTA} ${TMPODIR}/lh.white
-    mris_transform ${R_W_SURF} ${TRANS_LTA} ${TMPODIR}/rh.white
+    mris_apply_reg --lta ${L_P_SURF} ${TRANS_LTA} ${TMPODIR}/lh.pial
+    mris_apply_reg --lta ${R_P_SURF} ${TRANS_LTA} ${TMPODIR}/rh.pial
+    mris_apply_reg --lta ${L_W_SURF} ${TRANS_LTA} ${TMPODIR}/lh.white
+    mris_apply_reg --lta ${R_W_SURF} ${TRANS_LTA} ${TMPODIR}/rh.white
     VOLFILE=${TMPODIR}/nu.mgz
     L_P_SURF=${TMPODIR}/lh.pial
     R_P_SURF=${TMPODIR}/rh.pial
