@@ -161,8 +161,11 @@ then
     dim_x=$(echo "${CROP_SIZE} * ${DIM[0]} / 1" | bc)
     dim_y=$(echo "${CROP_SIZE} * ${DIM[2]} / 1" | bc)
     dim_z=$(echo "${CROP_SIZE} * ${DIM[1]} / 1" | bc)
-    mri_convert ${IN_BG} bg_cropped.mgz --cropsize ${dim_x} ${dim_y} ${dim_z}
-    mri_convert ${IN_MASK} mask_cropped.mgz --cropsize ${dim_x} ${dim_y} ${dim_z}
+    center_x=$((DIM[0] / 2))
+    center_y=$((DIM[2] / 2))
+    center_z=$((DIM[1] / 2))
+    mri_convert ${IN_BG} bg_cropped.mgz --crop ${center_x} ${center_y} ${center_z} --cropsize ${dim_x} ${dim_y} ${dim_z}
+    mri_convert ${IN_MASK} mask_cropped.mgz --crop ${center_x} ${center_y} ${center_z} --cropsize ${dim_x} ${dim_y} ${dim_z}
     IN_BG=bg_cropped.mgz
     IN_MASK=mask_cropped.mgz
 fi

@@ -135,7 +135,6 @@ then
 fi
 
 ## High resolution mode
-HighRes=0
 if [[ ${HighRes} -eq 1 ]]
 then
     MOREPARAS="${MOREPARAS} -cm"
