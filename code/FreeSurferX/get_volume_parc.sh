@@ -40,6 +40,7 @@ Cortical parcellations available:
         8. GordonN286
 Subcortical parcellations available:
         1. AsegN14
+        2. HippoAmygSub
 $segline
 USAGE
     exit 1

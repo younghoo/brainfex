@@ -5,10 +5,11 @@ atlas_name <- cmd_args[1]
 in_fname <- cmd_args[2]
 out_fname <- cmd_args[3]
 info_fname <- cmd_args[4]
+## Load data
+all_dat <- read.table(in_fname, header = TRUE, check.names = FALSE)
 ## Deal with AsegN14 Atlas
 if (atlas_name == 'AsegN14'){
-    ## Load data and select structures of interest
-    all_dat <- read.table(in_fname, header = TRUE, check.names = FALSE)
+    ## Select structures of interest
     in_idx <- stringr::str_detect(names(all_dat), 'Thalamus|Caudate|Putamen|Pallidum|Hippocampus|Amygdala|Accumbens')
     all_dat <- all_dat[, in_idx]
     ## Refine column names
@@ -16,6 +17,12 @@ if (atlas_name == 'AsegN14'){
     names(all_dat) <- stringr::str_replace_all(names(all_dat), c('Left'='lh', 'Right'='rh'))
     names(all_dat) <- stringr::str_remove_all(names(all_dat), '_area')
     names(all_dat) <- tolower(names(all_dat))
+}
+## Deal with HippoAmygSub Atlas
+if (atlas_name == 'HippoAmygSub'){
+    ## Remove whole-volume summary columns
+    whole_idx <- stringr::str_detect(names(all_dat),'^(lh|rh)_whole')
+    all_dat <- all_dat[, !whole_idx, drop = FALSE]
 }
 ## Detect missing or unexpected extra regions
 node_info <- read.csv(info_fname, stringsAsFactors = FALSE)

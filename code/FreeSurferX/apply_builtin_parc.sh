@@ -36,6 +36,7 @@ Cortical parcellations available:
         8. GordonN286
 Subcortical parcellations available:
         1. AsegN14
+        2. HippoAmygSub
 $segline
 USAGE
     exit 1
@@ -119,6 +120,17 @@ then
     then
         MGZ_FILE=${RECONOUT}/mri/aseg.mgz
         STATS_FILE=${RECONOUT}/stats/aseg.stats
+    fi
+    ## Deal with HippoAmygSub Atlas
+    if [[ ${PARCNAME} == HippoAmygSub ]]
+    then
+        ## Perform HippoAmygSub segmentation
+        if [[ ! -f ${RECONOUT}/mri/HippoAmygSub.mgz ]]
+        then
+            bash ${BrainFex}/code/FreeSurferX/run_hippoamygsub_seg.sh -a ${RECONOUT} -b 1 -e 1
+        fi
+        MGZ_FILE=${RECONOUT}/mri/HippoAmygSub.mgz
+        STATS_FILE=${RECONOUT}/mri/lh.hippoSfVolumes-T1.v22.txt
     fi
 fi
 

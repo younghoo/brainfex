@@ -29,6 +29,7 @@ Required arguments:
 $segline
 Subcortical parcellations available: 
         1. AsegN14: 14 structures from Aseg Atlas including bilateral thalamus, caudate, putamen, pallidum, hippocampus, amygdala and accumbens
+        2. HippoAmygSub: FreeSurfer hippocampal and amygdalar subregions
 $segline
 USAGE
     exit 1
@@ -82,12 +83,32 @@ export SUBJECTS_DIR=$(dirname ${RECONOUT})
 SUBJECT=$(basename ${RECONOUT})
 
 ## Extract volume
-STATS_FILE=${PARCNAME}.stats
-if [[ ${PARCNAME} == Aseg* ]]
+if [[ ${PARCNAME} == HippoAmygSub ]]
 then
-    STATS_FILE=aseg.stats
+    LH_HP_FILE_NUM=$(ls ${RECONOUT}/mri/lh.hippoSfVolumes-*.v22.txt 2>/dev/null | wc -l)
+    if [[ ${LH_HP_FILE_NUM} -ne 1 ]]
+    then
+        echo "BrainFex Error: Failed to determine the HippoAmygSub raw output files. Please check !!!"
+        exit 1
+    fi
+    LH_HP_FILE=$(ls ${RECONOUT}/mri/lh.hippoSfVolumes-*.v22.txt 2>/dev/null)
+    LH_HP_BASE=$(basename ${LH_HP_FILE})
+    OUTTAG=${LH_HP_BASE#lh.hippoSfVolumes-}
+    OUTTAG=${OUTTAG%.v22.txt}
+    LH_HP_FILE=${RECONOUT}/mri/lh.hippoSfVolumes-${OUTTAG}.v22.txt
+    RH_HP_FILE=${RECONOUT}/mri/rh.hippoSfVolumes-${OUTTAG}.v22.txt
+    LH_AM_FILE=${RECONOUT}/mri/lh.amygNucVolumes-${OUTTAG}.v22.txt
+    RH_AM_FILE=${RECONOUT}/mri/rh.amygNucVolumes-${OUTTAG}.v22.txt
+    Rscript ${BrainFex}/code/FreeSurferX/ZR/merge_hippoamygsub_volume.R \
+        ${LH_HP_FILE} ${RH_HP_FILE} ${LH_AM_FILE} ${RH_AM_FILE} ${OUTDIR}/tmpo_${PARCNAME}_volume.txt
+else
+    STATS_FILE=${PARCNAME}.stats
+    if [[ ${PARCNAME} == Aseg* ]]
+    then
+        STATS_FILE=aseg.stats
+    fi
+    asegstats2table --subjects ${SUBJECT} --meas volume --stats ${STATS_FILE} --tablefile ${OUTDIR}/tmpo_${PARCNAME}_volume.txt
 fi
-asegstats2table --subjects ${SUBJECT} --meas volume --stats ${STATS_FILE} --tablefile ${OUTDIR}/tmpo_${PARCNAME}_volume.txt 
 
 ## Prepare node info
 NODEINFO=${BrainFex}/data/atlases/${PARCNAME}/${PARCNAME}_node_info.csv
